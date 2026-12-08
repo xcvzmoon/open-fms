@@ -133,12 +133,17 @@ describe.skipIf(!endpoint)('resumable multipart uploads against a real backend',
     });
 
     // Client resumes: part 3 first, then 1, then 2.
-    const tracked = new Map<number, TrackedPart>();
-    tracked.set(3, await uploadPart(location.key, handle.uploadId, 3, partThree));
-    tracked.set(1, await uploadPart(location.key, handle.uploadId, 1, partOne));
-    tracked.set(2, await uploadPart(location.key, handle.uploadId, 2, partTwo));
+    const thirdPart = await uploadPart(location.key, handle.uploadId, 3, partThree);
+    const firstPart = await uploadPart(location.key, handle.uploadId, 1, partOne);
+    const secondPart = await uploadPart(location.key, handle.uploadId, 2, partTwo);
+    const tracked = new Map<number, TrackedPart>([
+      [3, thirdPart],
+      [1, firstPart],
+      [2, secondPart],
+    ]);
     // Retry of an already-uploaded part replaces it.
-    tracked.set(2, await uploadPart(location.key, handle.uploadId, 2, partTwo));
+    const retriedPart = await uploadPart(location.key, handle.uploadId, 2, partTwo);
+    tracked.set(2, retriedPart);
 
     const ordered: TrackedPart[] = [];
     for (const partNumber of [1, 2, 3]) {
@@ -153,15 +158,21 @@ describe.skipIf(!endpoint)('resumable multipart uploads against a real backend',
       bucket: quarantineBucket,
       key: location.key,
       uploadId: handle.uploadId,
-      parts: ordered.map((part) => ({ partNumber: part.partNumber, etag: part.etag })),
+      parts: ordered.map((part) => ({
+        partNumber: part.partNumber,
+        etag: part.etag,
+      })),
     });
 
-    const got = await storage.getObject({ bucket: quarantineBucket, key: location.key });
+    const got = await storage.getObject({
+      bucket: quarantineBucket,
+      key: location.key,
+    });
     const bytes = await readBody(got.body);
     expect(bytes.byteLength).toBe(partOne.byteLength + partTwo.byteLength + partThree.byteLength);
     expect(digest(bytes)).toBe(expectedDigest);
     expect(got.etag).toBe(completed.etag);
-    expect(completed.etag).toMatch(/-3$/);
+    expect(completed.etag).toMatch(/-3$/u);
   });
 
   test('allows a single small part when the file is tiny', async () => {
@@ -177,10 +188,18 @@ describe.skipIf(!endpoint)('resumable multipart uploads against a real backend',
       bucket: quarantineBucket,
       key: location.key,
       uploadId: handle.uploadId,
-      parts: [{ partNumber: part.partNumber, etag: part.etag }],
+      parts: [
+        {
+          partNumber: part.partNumber,
+          etag: part.etag,
+        },
+      ],
     });
 
-    const got = await storage.getObject({ bucket: quarantineBucket, key: location.key });
+    const got = await storage.getObject({
+      bucket: quarantineBucket,
+      key: location.key,
+    });
     const bytes = await readBody(got.body);
     expect(new TextDecoder().decode(bytes)).toBe('tiny');
     expect(completed.etag).not.toBe('');
@@ -207,8 +226,14 @@ describe.skipIf(!endpoint)('resumable multipart uploads against a real backend',
         key: location.key,
         uploadId: handle.uploadId,
         parts: [
-          { partNumber: small.partNumber, etag: small.etag },
-          { partNumber: last.partNumber, etag: last.etag },
+          {
+            partNumber: small.partNumber,
+            etag: small.etag,
+          },
+          {
+            partNumber: last.partNumber,
+            etag: last.etag,
+          },
         ],
       }),
     ).rejects.toThrow();
@@ -241,7 +266,12 @@ describe.skipIf(!endpoint)('resumable multipart uploads against a real backend',
         bucket: quarantineBucket,
         key: location.key,
         uploadId: handle.uploadId,
-        parts: [{ partNumber: part.partNumber, etag: part.etag }],
+        parts: [
+          {
+            partNumber: part.partNumber,
+            etag: part.etag,
+          },
+        ],
       }),
     ).rejects.toThrow();
   });
@@ -274,12 +304,21 @@ describe.skipIf(!endpoint)('resumable multipart uploads against a real backend',
       key: location.key,
       uploadId: handle.uploadId,
       parts: [
-        { partNumber: replaced.partNumber, etag: replaced.etag },
-        { partNumber: last.partNumber, etag: last.etag },
+        {
+          partNumber: replaced.partNumber,
+          etag: replaced.etag,
+        },
+        {
+          partNumber: last.partNumber,
+          etag: last.etag,
+        },
       ],
     });
 
-    const got = await storage.getObject({ bucket: quarantineBucket, key: location.key });
+    const got = await storage.getObject({
+      bucket: quarantineBucket,
+      key: location.key,
+    });
     const bytes = await readBody(got.body);
     expect(bytes.byteLength).toBe(fresh.byteLength + tail.byteLength);
     expect(bytes[0]).toBe(0x55);

@@ -1,4 +1,4 @@
-import { access } from 'node:fs/promises';
+import { access, open } from 'node:fs/promises';
 import { expect, test } from 'vite-plus/test';
 import { parseWorkerConfig } from '../src/config.ts';
 import { runWorkerLoop } from '../src/loop.ts';
@@ -13,15 +13,18 @@ test('poll cancellation interrupts idle wait', async () => {
   const controller = new AbortController();
   let calls = 0;
   const running = runWorkerLoop(
-    () => {
+    async () => {
       calls += 1;
       setTimeout(() => {
         controller.abort();
       }, 5);
-      return Promise.resolve({ status: 'skipped' as const, reason: null });
+      return {
+        status: 'skipped' as const,
+        reason: null,
+      };
     },
     controller.signal,
-    60000,
+    60_000,
   );
   await running;
   expect(calls).toBe(1);
@@ -34,7 +37,19 @@ test('spools streamed bytes, hashes and removes private temporary file', async (
     },
   });
   const result = await spoolObject(body, 5, new AbortController().signal);
+
   expect(result.sizeBytes).toBe(5);
+
+  const handle = await open(result.path, 'r');
+
+  try {
+    const bytes = Buffer.alloc(5);
+    await handle.read(bytes, 0, bytes.length, 0);
+    expect(bytes.toString()).toBe('hello');
+  } finally {
+    await handle.close();
+  }
+
   expect(result.sha256.toString('hex')).toBe(
     '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
   );
@@ -58,7 +73,7 @@ test('heartbeat cancels on lost lease and bounded renewal deadline', async () =>
   let lost = 0;
   const stop = new AbortController();
   await maintainLease(
-    () => Promise.resolve(false),
+    async () => false,
     15,
     () => {
       lost += 1;
@@ -67,7 +82,7 @@ test('heartbeat cancels on lost lease and bounded renewal deadline', async () =>
   );
   expect(lost).toBe(1);
   await maintainLease(
-    () => new Promise<boolean>(() => {}),
+    async () => new Promise<boolean>(() => {}),
     15,
     () => {
       lost += 1;

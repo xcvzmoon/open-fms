@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { bigint, index, integer, jsonb, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { generateTimestamps, generateUuid } from '../helpers/index.ts';
 import { fmsSchema } from '../schema.ts';
@@ -33,6 +34,9 @@ export const scanJobs = fmsSchema.table(
   },
   (table) => [
     index('scan_jobs_status_available_at_idx').on(table.status, table.availableAt),
+    index('scan_jobs_pending_claim_idx')
+      .on(table.priority.desc(), table.availableAt, table.createdAt)
+      .where(sql`${table.status} = 'pending'`),
     index('scan_jobs_file_id_idx').on(table.fileId),
     index('scan_jobs_lease_expires_at_idx').on(table.leaseExpiresAt),
   ],

@@ -81,12 +81,15 @@ export const defaultArchiveBombPolicy: ArchiveBombPolicy = {
 function hasArchiveSignature(prefix: Buffer): boolean {
   return (
     isZipLike(prefix) ||
-    /^(1f8b|377abcaf271c|52617221|425a68|fd377a585a00)/.test(prefix.toString('hex')) ||
+    /^(?:1f8b|377abcaf271c|52617221|425a68|fd377a585a00)/u.test(prefix.toString('hex')) ||
     prefix.subarray(257, 262).toString() === 'ustar'
   );
 }
 function invalid(): StructureCheckResult {
-  return { ok: false, reason: 'SCAN_ARCHIVE_BOMB:invalid_or_unsupported_archive' };
+  return {
+    ok: false,
+    reason: 'SCAN_ARCHIVE_BOMB:invalid_or_unsupported_archive',
+  };
 }
 const zipOptions = {
   lazyEntries: true,
@@ -107,7 +110,9 @@ async function inspectZip(
     let actualBytes = 0;
     let activeStream: Readable | undefined;
     function finish(result: StructureCheckResult): void {
-      if (settled) return;
+      if (settled) {
+        return;
+      }
       settled = true;
       signal.removeEventListener('abort', abort);
       activeStream?.destroy();
@@ -119,16 +124,27 @@ async function inspectZip(
     }
     zip.on('error', abort);
     zip.on('end', () => {
-      finish(entries === zip.entryCount ? { ok: true, reason: null } : invalid());
+      finish(
+        entries === zip.entryCount
+          ? {
+              ok: true,
+              reason: null,
+            }
+          : invalid(),
+      );
     });
     zip.on('close', () => {
-      if (!settled) finish(invalid());
+      if (!settled) {
+        finish(invalid());
+      }
     });
     signal.addEventListener('abort', abort, { once: true });
     zip.on('entry', (entry: Entry) => {
       void inspectEntry(entry)
         .then(() => {
-          if (!settled) zip.readEntry();
+          if (!settled) {
+            zip.readEntry();
+          }
         })
         .catch(abort);
     });
@@ -142,10 +158,11 @@ async function inspectZip(
         !Number.isSafeInteger(entry.uncompressedSize) ||
         entry.uncompressedSize < 0 ||
         entry.isEncrypted() ||
+        // oxlint-disable-next-line no-bitwise -- ZIP stores encryption flags as a bitmask.
         (entry.generalPurposeBitFlag & 64) !== 0 ||
         ![0, 8].includes(entry.compressionMethod) ||
         entry.fileName.split('/').length > 16 ||
-        /\.(zip|jar|docx|xlsx|pptx|gz|tgz|bz2|xz|7z|rar|tar)$/i.test(entry.fileName)
+        /\.(?:zip|jar|docx|xlsx|pptx|gz|tgz|bz2|xz|7z|rar|tar)$/iu.test(entry.fileName)
       ) {
         throw new Error('SCAN_ARCHIVE_LIMIT');
       }
@@ -159,7 +176,7 @@ async function inspectZip(
       let prefixLength = 0;
       const prefix = Buffer.alloc(8192);
       const sink = new Writable({
-        write(chunk, _encoding, callback) {
+        write(chunk, _encoding, callback): void {
           try {
             const bytes = v.parse(v.instance(Uint8Array), chunk);
             entryBytes += bytes.length;
@@ -186,10 +203,15 @@ async function inspectZip(
       });
       await pipeline(stream, sink, { signal });
       activeStream = undefined;
-      if (entryBytes !== entry.uncompressedSize) throw new Error('SCAN_ARCHIVE_SIZE_MISMATCH');
+      if (entryBytes !== entry.uncompressedSize) {
+        throw new Error('SCAN_ARCHIVE_SIZE_MISMATCH');
+      }
     }
-    if (signal.aborted || zip.entryCount > policy.maxEntries) abort();
-    else zip.readEntry();
+    if (signal.aborted || zip.entryCount > policy.maxEntries) {
+      abort();
+    } else {
+      zip.readEntry();
+    }
   });
 }
 
@@ -197,8 +219,15 @@ export async function checkArchiveBomb(
   bytes: Uint8Array,
   policy = defaultArchiveBombPolicy,
 ): Promise<StructureCheckResult> {
-  if (!isZipLike(bytes))
-    return hasArchiveSignature(Buffer.from(bytes)) ? invalid() : { ok: true, reason: null };
+  if (!isZipLike(bytes)) {
+    return hasArchiveSignature(Buffer.from(bytes))
+      ? invalid()
+      : {
+          ok: true,
+          reason: null,
+        };
+  }
+
   try {
     const zip = await fromBufferPromise(Buffer.from(bytes), zipOptions);
     return await inspectZip(zip, policy, AbortSignal.timeout(30_000));
@@ -214,14 +243,25 @@ export async function checkArchiveFile(
   policy = defaultArchiveBombPolicy,
   signal: AbortSignal = AbortSignal.timeout(30_000),
 ): Promise<StructureCheckResult> {
-  if (signal.aborted) return invalid();
-  if (!isZipLike(prefix)) {
-    if (hasArchiveSignature(prefix)) return invalid();
-    return { ok: size > 0, reason: size > 0 ? null : 'SCAN_STRUCTURE_INVALID:empty' };
+  if (signal.aborted) {
+    return invalid();
   }
+  if (!isZipLike(prefix)) {
+    if (hasArchiveSignature(prefix)) {
+      return invalid();
+    }
+    return {
+      ok: size > 0,
+      reason: size > 0 ? null : 'SCAN_STRUCTURE_INVALID:empty',
+    };
+  }
+
   try {
     const zip = await openPromise(path, zipOptions);
-    const closed = new Promise<void>((resolve) => zip.once('close', resolve));
+    const closed = new Promise<void>((resolve) => {
+      zip.once('close', resolve);
+    });
+
     try {
       return await inspectZip(zip, policy, signal);
     } finally {
@@ -233,9 +273,12 @@ export async function checkArchiveFile(
   }
 }
 export async function checkStructure(bytes: Uint8Array): Promise<StructureCheckResult> {
-  return bytes.length
+  return bytes.length > 0
     ? checkArchiveBomb(bytes)
-    : { ok: false, reason: 'SCAN_STRUCTURE_INVALID:empty' };
+    : {
+        ok: false,
+        reason: 'SCAN_STRUCTURE_INVALID:empty',
+      };
 }
 
 export function checkContentType(
@@ -243,6 +286,8 @@ export function checkContentType(
   declared: string | null,
   allowed: string[],
 ): boolean {
-  if (allowed.length > 0 && (!detected || !allowed.includes(detected))) return false;
+  if (allowed.length > 0 && (!detected || !allowed.includes(detected))) {
+    return false;
+  }
   return !detected || !declared || detected === declared.toLowerCase().split(';')[0]?.trim();
 }

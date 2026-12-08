@@ -17,6 +17,7 @@ describe('verified caller registration', () => {
       const {
         createSelfSignupCaller,
         redeemSetupCode,
+        issueSetupCode,
         approveCaller,
         saveSignupSettings,
         loadSignupSettings,
@@ -32,10 +33,19 @@ describe('verified caller registration', () => {
         .from(serviceSettings)
         .where(eq(serviceSettings.key, 'signup'));
       await loadSignupSettings();
-      const pepper = { secret: 'dummy-test-pepper-with-at-least-32-chars', version: 1 };
+      const pepper = {
+        secret: 'dummy-test-pepper-with-at-least-32-chars',
+        version: 1,
+      };
+
       try {
         await db.insert(authUsers).values([
-          { id: userId, name: 'Audit test', email: `${userId}@example.test`, emailVerified: true },
+          {
+            id: userId,
+            name: 'Audit test',
+            email: `${userId}@example.test`,
+            emailVerified: true,
+          },
           {
             id: otherId,
             name: 'Unverified',
@@ -54,10 +64,38 @@ describe('verified caller registration', () => {
         );
         await expect(bootstrapAdmin(otherId)).rejects.toThrow('VERIFIED_ACCOUNT_REQUIRED');
         await expect(
-          createSelfSignupCaller({ name: otherId, ownerUserId: otherId, pepper }),
+          createSelfSignupCaller({
+            name: otherId,
+            ownerUserId: otherId,
+            pepper,
+          }),
         ).rejects.toThrow('VERIFIED_ACCOUNT_REQUIRED');
-        const issued = await createSelfSignupCaller({ name: userId, ownerUserId: userId, pepper });
+        const initial = await createSelfSignupCaller({
+          name: userId,
+          ownerUserId: userId,
+          pepper,
+        });
+        await db
+          .update(callers)
+          .set({ status: 'registration_expired' })
+          .where(eq(callers.id, initial.callerId));
+        await db.delete(setupCodes).where(eq(setupCodes.callerId, initial.callerId));
+        const issued = await createSelfSignupCaller({
+          name: userId,
+          ownerUserId: userId,
+          pepper,
+        });
+        expect(issued.callerId).toBe(initial.callerId);
         expect(issued.callerId).not.toBe(userId);
+        await db
+          .update(setupCodes)
+          .set({ createdAt: new Date(Date.now() - 120_000) })
+          .where(eq(setupCodes.callerId, issued.callerId));
+        const replacement = await issueSetupCode(issued.callerId, pepper);
+        expect(replacement.code).not.toBe(issued.code);
+        expect(
+          await db.select().from(setupCodes).where(eq(setupCodes.callerId, issued.callerId)),
+        ).toHaveLength(2);
         await db.delete(setupCodes).where(eq(setupCodes.callerId, issued.callerId));
         const codeRows = [];
         for (let index = 0; index < 51; index += 1) {
@@ -75,18 +113,34 @@ describe('verified caller registration', () => {
         await db.insert(setupCodes).values(codeRows);
         expect(await loadCallerContext(userId)).toBeNull();
         await expect(
-          redeemSetupCode({ code: issued.code, ownerUserId: otherId, pepper }),
+          redeemSetupCode({
+            code: issued.code,
+            ownerUserId: otherId,
+            pepper,
+          }),
         ).rejects.toThrow('SETUP_CODE_INVALID');
-        await redeemSetupCode({ code: issued.code, ownerUserId: userId, pepper });
+        await redeemSetupCode({
+          code: issued.code,
+          ownerUserId: userId,
+          pepper,
+        });
         expect(await loadCallerContext(userId)).toBeNull();
         await expect(
-          redeemSetupCode({ code: issued.code, ownerUserId: userId, pepper }),
+          redeemSetupCode({
+            code: issued.code,
+            ownerUserId: userId,
+            pepper,
+          }),
         ).rejects.toThrow('SETUP_CODE_INVALID');
-        await approveCaller({ callerId: issued.callerId, adminActorId: userId, approve: true });
+        await approveCaller({
+          callerId: issued.callerId,
+          adminActorId: userId,
+          approve: true,
+        });
         expect((await loadCallerContext(userId))?.caller.id).toBe(issued.callerId);
         expect(await loadCallerContext(userId, 'unpaired-key')).toBeNull();
-        const future = new Date(Date.now() + 60000);
-        const past = new Date(Date.now() - 60000);
+        const future = new Date(Date.now() + 60_000);
+        const past = new Date(Date.now() - 60_000);
         await db.insert(callerCredentials).values([
           {
             callerId: issued.callerId,
@@ -99,7 +153,7 @@ describe('verified caller registration', () => {
           {
             callerId: issued.callerId,
             label: 'expired',
-            createdAt: new Date(past.getTime() - 60000),
+            createdAt: new Date(past.getTime() - 60_000),
             keyPrefix: 'test',
             keyId: `${userId}-expired`,
             createdBy: userId,
@@ -126,8 +180,12 @@ describe('verified caller registration', () => {
           consumeCallerRateLimit(issued.callerId, 2),
           consumeCallerRateLimit(issued.callerId, 2),
         ]);
-        expect(admissions.filter((allowed) => allowed)).toHaveLength(2);
-        await approveCaller({ callerId: issued.callerId, adminActorId: userId, approve: false });
+        expect(admissions.filter(Boolean)).toHaveLength(2);
+        await approveCaller({
+          callerId: issued.callerId,
+          adminActorId: userId,
+          approve: false,
+        });
         expect(await loadCallerContext(userId)).toBeNull();
         const audit = await db
           .select()

@@ -70,7 +70,7 @@ describe.skipIf(!endpoint)('S3StorageAdapter against a real backend', () => {
   });
 
   afterAll(async () => {
-    await Promise.all(cleanupKeys.map((location) => deleteQuietly(storage, location)));
+    await Promise.all(cleanupKeys.map(async (location) => deleteQuietly(storage, location)));
     storage.destroy();
   });
 
@@ -150,7 +150,7 @@ describe.skipIf(!endpoint)('S3StorageAdapter against a real backend', () => {
       contentLength: payload.byteLength,
     });
     // Multipart etags are `md5-of-md5s-N`, unlike single-part md5 etags.
-    expect(put.etag).toMatch(/-\d+$/);
+    expect(put.etag).toMatch(/-\d+$/u);
 
     const head = await storage.headObject(location);
     expect(head.contentLength).toBe(payload.byteLength);
@@ -311,11 +311,17 @@ describe.skipIf(!endpoint)('S3StorageAdapter against a real backend', () => {
       key: location.key,
       uploadId: handle.uploadId,
       parts: [
-        { partNumber: uploadedOne.partNumber, etag: uploadedOne.etag },
-        { partNumber: uploadedTwo.partNumber, etag: uploadedTwo.etag },
+        {
+          partNumber: uploadedOne.partNumber,
+          etag: uploadedOne.etag,
+        },
+        {
+          partNumber: uploadedTwo.partNumber,
+          etag: uploadedTwo.etag,
+        },
       ],
     });
-    expect(completed.etag).toMatch(/-2$/);
+    expect(completed.etag).toMatch(/-2$/u);
 
     const got = await storage.getObject(location);
     const bytes = await readBody(got.body);
@@ -354,7 +360,12 @@ describe.skipIf(!endpoint)('S3StorageAdapter against a real backend', () => {
         bucket: location.bucket,
         key: location.key,
         uploadId: handle.uploadId,
-        parts: [{ partNumber: 1, etag: '00' }],
+        parts: [
+          {
+            partNumber: 1,
+            etag: '00',
+          },
+        ],
       }),
     ).rejects.toThrow();
   });

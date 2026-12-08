@@ -9,8 +9,9 @@ const [command, identifier, name] = process.argv.slice(2);
 try {
   if (command === 'create' && identifier && name && process.argv.length === 5) {
     const email = v.parse(emailSchema, identifier);
-    if (process.stdin.isTTY)
+    if (process.stdin.isTTY) {
       throw new Error('BOOTSTRAP_PASSWORD_STDIN_REQUIRED: pipe a password from a secure source');
+    }
     const password = await readBootstrapPassword(process.stdin);
     const bootstrapAuth = createAuth(email);
     const env = resolveAuthEnv();

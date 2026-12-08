@@ -9,7 +9,7 @@ export type MailDispatch = {
 export function createMailDispatch(env: MailerEnv): MailDispatch {
   const email = createMailer(env);
   return {
-    async notify(event) {
+    async notify(event): Promise<void> {
       await sendMailEvent(email, event);
     },
   };

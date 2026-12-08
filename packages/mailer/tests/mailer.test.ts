@@ -1,12 +1,12 @@
 import * as v from 'valibot';
 import { describe, expect, test } from 'vite-plus/test';
 import {
+  type MailEvent,
   createMailDispatch,
   formatMailEventIssues,
   mailEventSchema,
   renderMailEvent,
   resolveSmtpOptions,
-  type MailEvent,
 } from '../src/index.ts';
 
 const from = 'Open FMS <hello@open-fms.example>';
@@ -67,7 +67,10 @@ describe('mailEventSchema', () => {
 
 describe('createMailDispatch', () => {
   test('delivers auth mail through the mock transport', async () => {
-    const dispatch = createMailDispatch({ from, mode: 'mock' });
+    const dispatch = createMailDispatch({
+      from,
+      mode: 'mock',
+    });
     await expect(dispatch.notify(verifyEvent)).resolves.toBeUndefined();
     await expect(
       dispatch.notify({
@@ -77,7 +80,11 @@ describe('createMailDispatch', () => {
       }),
     ).resolves.toBeUndefined();
     await expect(
-      dispatch.notify({ type: 'auth.setup-code', email: 'c@example.com', code: 'abcdefgh' }),
+      dispatch.notify({
+        type: 'auth.setup-code',
+        email: 'c@example.com',
+        code: 'abcdefgh',
+      }),
     ).resolves.toBeUndefined();
   });
 });
@@ -85,7 +92,12 @@ describe('createMailDispatch', () => {
 describe('SMTP transport policy', () => {
   test.each([465, 587, 2525])('requires verified TLS on port %s', (smtpPort) => {
     expect(
-      resolveSmtpOptions({ mode: 'smtp', from, smtpHost: 'smtp.example.com', smtpPort }),
+      resolveSmtpOptions({
+        mode: 'smtp',
+        from,
+        smtpHost: 'smtp.example.com',
+        smtpPort,
+      }),
     ).toEqual({
       host: 'smtp.example.com',
       port: smtpPort,
@@ -95,6 +107,13 @@ describe('SMTP transport policy', () => {
     });
   });
   test('validates direct package callers', () => {
-    expect(() => createMailDispatch({ mode: 'smtp', from, smtpHost: '', smtpPort: 0 })).toThrow();
+    expect(() =>
+      createMailDispatch({
+        mode: 'smtp',
+        from,
+        smtpHost: '',
+        smtpPort: 0,
+      }),
+    ).toThrow();
   });
 });

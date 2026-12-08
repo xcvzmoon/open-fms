@@ -21,6 +21,8 @@ export async function maintainLease(
       }
     }
   } catch {
-    if (!stop.aborted) lost();
+    if (!stop.aborted) {
+      lost();
+    }
   }
 }

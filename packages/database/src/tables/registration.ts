@@ -41,7 +41,7 @@ export const callers = fmsSchema.table(
       .notNull()
       .default('app'),
     status: text('status', {
-      enum: ['pending_verification', 'active', 'suspended', 'disabled'],
+      enum: ['pending_verification', 'registration_expired', 'active', 'suspended', 'disabled'],
     })
       .notNull()
       .default('active'),

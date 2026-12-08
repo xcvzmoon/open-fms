@@ -5,9 +5,9 @@ import {
   discardUnissuedKey,
   issueCallerCredential,
   issueSetupCode,
-  loadPendingCaller,
   loadCredentialOwner,
   loadCredentialPolicy,
+  loadPendingCaller,
   loadSignupSettings,
   redeemSetupCode,
   revokeCallerCredential,
@@ -43,7 +43,11 @@ export async function handleSelfSignup(
     ownerUserId: userId,
     pepper: getTokenPepper(),
   });
-  await getMailDispatch().notify({ type: 'auth.setup-code', email, code: issued.code });
+  await getMailDispatch().notify({
+    type: 'auth.setup-code',
+    email,
+    code: issued.code,
+  });
   return { callerId: issued.callerId };
 }
 
@@ -51,12 +55,19 @@ export async function handleRedeemSetupCode(
   code: string,
   userId: string,
 ): Promise<{ callerId: string }> {
-  return redeemSetupCode({ code, ownerUserId: userId, pepper: getTokenPepper() });
+  return redeemSetupCode({
+    code,
+    ownerUserId: userId,
+    pepper: getTokenPepper(),
+  });
 }
 
 export async function handleAdminApproval(
   adminActorId: string,
-  input: { callerId: string; approve: boolean },
+  input: {
+    callerId: string;
+    approve: boolean;
+  },
 ): Promise<{ callerId: string }> {
   await approveCaller({ ...input, adminActorId });
   return { callerId: input.callerId };
@@ -68,7 +79,12 @@ export async function handleRevokeCredential(
   keyId: string,
   input: { reason: string },
 ): Promise<void> {
-  await revokeCallerCredential({ callerId, keyId, reason: input.reason, adminActorId });
+  await revokeCallerCredential({
+    callerId,
+    keyId,
+    reason: input.reason,
+    adminActorId,
+  });
 }
 
 export async function handleIssueCredential(
@@ -77,7 +93,11 @@ export async function handleIssueCredential(
   policy: CredentialPolicyInput,
   permissions: ApiKeyPermissions,
   oldKeyId?: string,
-): Promise<{ keyId: string; key: string; expiresAt: Date }> {
+): Promise<{
+  keyId: string;
+  key: string;
+  expiresAt: Date;
+}> {
   const userId = await loadCredentialOwner(callerId);
   const expiresIn = 180 * 24 * 60 * 60;
   const key = await auth.api.createApiKey({
@@ -92,20 +112,29 @@ export async function handleIssueCredential(
     },
   });
   const expiresAt = key.expiresAt ?? new Date(Date.now() + expiresIn * 1000);
+
   try {
     await issueCallerCredential(callerId, adminActorId, key.id, expiresAt, policy, oldKeyId);
   } catch (error) {
     await discardUnissuedKey(key.id);
     throw error;
   }
-  return { keyId: key.id, key: key.key, expiresAt };
+  return {
+    keyId: key.id,
+    key: key.key,
+    expiresAt,
+  };
 }
 
 export async function handleRotateCredential(
   adminActorId: string,
   callerId: string,
   keyId: string,
-): Promise<{ keyId: string; key: string; expiresAt: Date }> {
+): Promise<{
+  keyId: string;
+  key: string;
+  expiresAt: Date;
+}> {
   const { policy, permissions } = await loadCredentialPolicy(callerId, keyId);
   return handleIssueCredential(adminActorId, callerId, policy, permissions, keyId);
 }

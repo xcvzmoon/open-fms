@@ -21,16 +21,30 @@ const conflictErrors = new Set([
   'STORAGE_SEAL_MISMATCH',
 ]);
 export function uploadFailure(error: Error): HTTPError {
-  if (error instanceof HTTPError) return error;
+  if (error instanceof HTTPError) {
+    return error;
+  }
   const code = error.message;
-  if (inputErrors.has(code)) return new HTTPError(code, { status: 400 });
-  if (conflictErrors.has(code)) return new HTTPError(code, { status: 409 });
-  if (code === 'QUOTA_EXCEEDED') return new HTTPError(code, { status: 413 });
-  if (code === 'FILE_NOT_FOUND') return new HTTPError(code, { status: 404 });
-  if (code === 'CALLER_NOT_ACTIVE' || code === 'UPLOAD_TYPE_NOT_ALLOWED')
+  if (inputErrors.has(code)) {
+    return new HTTPError(code, { status: 400 });
+  }
+  if (conflictErrors.has(code)) {
+    return new HTTPError(code, { status: 409 });
+  }
+  if (code === 'QUOTA_EXCEEDED') {
+    return new HTTPError(code, { status: 413 });
+  }
+  if (code === 'FILE_NOT_FOUND') {
+    return new HTTPError(code, { status: 404 });
+  }
+  if (code === 'CALLER_NOT_ACTIVE' || code === 'UPLOAD_TYPE_NOT_ALLOWED') {
     return new HTTPError(code, { status: 403 });
-  if (code === 'UPLOAD_CAPACITY_EXCEEDED') return new HTTPError(code, { status: 503 });
-  if (error.name === 'AbortError' || error.name === 'TimeoutError')
+  }
+  if (code === 'UPLOAD_CAPACITY_EXCEEDED') {
+    return new HTTPError(code, { status: 503 });
+  }
+  if (error.name === 'AbortError' || error.name === 'TimeoutError') {
     return new HTTPError('UPLOAD_INTERRUPTED', { status: 408 });
+  }
   return new HTTPError('UPLOAD_FAILED', { status: 500 });
 }

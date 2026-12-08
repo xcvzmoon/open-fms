@@ -25,15 +25,20 @@ function validCidr(cidr: string): boolean {
 export default defineHandler(async (event) => {
   const user = event.context.user;
   const callerId = event.context.params?.id;
-  if (!user || !callerId) throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+  if (!user || !callerId) {
+    throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+  }
   const parsed = v.safeParse(schema, await readBody(event));
-  if (!parsed.success) throw new HTTPError('CREDENTIAL_POLICY_INVALID', { status: 400 });
+  if (!parsed.success) {
+    throw new HTTPError('CREDENTIAL_POLICY_INVALID', { status: 400 });
+  }
   if (
     parsed.output.kind === 'restricted' &&
     parsed.output.permissions.uploads?.includes('write') &&
     parsed.output.allowedTypes.length === 0
-  )
+  ) {
     throw new HTTPError('CREDENTIAL_TYPES_REQUIRED', { status: 400 });
+  }
   const { permissions, ...policy } = parsed.output;
   return handleIssueCredential(user.id, callerId, policy, permissions);
 });

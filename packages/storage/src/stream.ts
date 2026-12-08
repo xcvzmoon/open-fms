@@ -1,4 +1,7 @@
-export function closeBody<T>(body: ReadableStream<T>, close: () => void): ReadableStream<T> {
+export function closeBody<Chunk>(
+  body: ReadableStream<Chunk>,
+  close: () => void,
+): ReadableStream<Chunk> {
   const reader = body.getReader();
   let closed = false;
   function finish(): void {
@@ -8,12 +11,14 @@ export function closeBody<T>(body: ReadableStream<T>, close: () => void): Readab
       close();
     }
   }
-  return new ReadableStream<T>(
+  return new ReadableStream<Chunk>(
     {
-      async pull(controller) {
+      async pull(controller): Promise<void> {
         try {
           const result = await reader.read();
-          if (closed) return;
+          if (closed) {
+            return;
+          }
           if (result.done) {
             controller.close();
             finish();
@@ -25,7 +30,7 @@ export function closeBody<T>(body: ReadableStream<T>, close: () => void): Readab
           finish();
         }
       },
-      async cancel(reason) {
+      async cancel(reason): Promise<void> {
         try {
           await reader.cancel(reason);
         } finally {

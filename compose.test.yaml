@@ -9,7 +9,8 @@ services:
       POSTGRES_PASSWORD: fixture-local-only
       POSTGRES_DB: open-fms
     ports:
-      - '127.0.0.1::5432'
+      - target: 5432
+        host_ip: 127.0.0.1
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
@@ -22,4 +23,5 @@ services:
       file: compose.storage.yaml
       service: storage
     ports: !override
-      - '127.0.0.1::9000'
+      - target: 9000
+        host_ip: 127.0.0.1

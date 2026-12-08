@@ -15,7 +15,7 @@ export default defineTask({
       enabled: Boolean(accessKeyId && secretAccessKey),
       head:
         accessKeyId && secretAccessKey
-          ? async () => {
+          ? async (): Promise<void> => {
               const backend = await loadDefaultStorageBackend();
               if (!backend) {
                 throw new Error('STORAGE_BACKEND_MISSING');
@@ -39,6 +39,7 @@ export default defineTask({
                   sessionToken: process.env.STORAGE_SESSION_TOKEN,
                 },
               });
+
               try {
                 await storage.headObject({
                   bucket: backend.cleanBucket,

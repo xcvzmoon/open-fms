@@ -21,8 +21,14 @@ defineRouteMeta({
             schema: {
               type: 'object',
               properties: {
-                status: { type: 'string', enum: ['ready'] },
-                checks: { type: 'object', additionalProperties: true },
+                status: {
+                  type: 'string',
+                  enum: ['ready'],
+                },
+                checks: {
+                  type: 'object',
+                  additionalProperties: true,
+                },
               },
               required: ['status', 'checks'],
             },
@@ -38,7 +44,10 @@ defineRouteMeta({
               properties: {
                 statusCode: { type: 'number' },
                 statusMessage: { type: 'string' },
-                data: { type: 'object', additionalProperties: true },
+                data: {
+                  type: 'object',
+                  additionalProperties: true,
+                },
               },
             },
           },
@@ -51,12 +60,13 @@ defineRouteMeta({
 export default defineHandler(async () => {
   const processCheck: HealthCheck = { status: 'ok' };
   let postgresCheck: HealthCheck = { status: 'ok' };
+
   try {
     await pingDatabase();
-  } catch (error) {
+  } catch {
     postgresCheck = {
       status: 'error',
-      detail: error instanceof Error ? error.message : 'postgres_unavailable',
+      detail: 'postgres_unavailable',
     };
   }
 
@@ -72,5 +82,8 @@ export default defineHandler(async () => {
     });
   }
 
-  return { status: 'ready', checks };
+  return {
+    status: 'ready',
+    checks,
+  };
 });

@@ -1,4 +1,10 @@
-import type { AnyPgColumn, UpdateDeleteAction } from 'drizzle-orm/pg-core';
+import type { HasDefault, NotNull } from 'drizzle-orm';
+import type {
+  AnyPgColumn,
+  PgTimestampBuilder,
+  PgUUIDBuilder,
+  UpdateDeleteAction,
+} from 'drizzle-orm/pg-core';
 import { timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export type GenerateTimestampsWithAuditOptions =
@@ -10,6 +16,18 @@ export type GenerateTimestampsWithAuditOptions =
     }
   | { userId?: undefined };
 
+type TimestampColumns = {
+  createdAt: HasDefault<NotNull<PgTimestampBuilder>>;
+  updatedAt: HasDefault<NotNull<PgTimestampBuilder>>;
+  deletedAt: PgTimestampBuilder;
+};
+
+type AuditColumns = TimestampColumns & {
+  createdBy: NotNull<PgUUIDBuilder>;
+  updatedBy: PgUUIDBuilder;
+  deletedBy: PgUUIDBuilder;
+};
+
 export const TIMESTAMP_CONFIG = {
   mode: 'date',
   precision: 3,
@@ -18,6 +36,7 @@ export const TIMESTAMP_CONFIG = {
 
 /**
  * Adds `createdAt`, `updatedAt`, and `deletedAt` timestamp columns.
+ * @returns The timestamp column builders.
  *
  * @example
  * ```ts
@@ -27,7 +46,7 @@ export const TIMESTAMP_CONFIG = {
  * });
  * ```
  */
-export function generateTimestamps() {
+export function generateTimestamps(): TimestampColumns {
   return {
     createdAt: timestamp('created_at', TIMESTAMP_CONFIG).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', TIMESTAMP_CONFIG)
@@ -74,10 +93,15 @@ export function generateTimestamps() {
  * });
  * ```
  *
+ * @param options User reference and deletion behavior for the audit columns.
+ * @returns The timestamp and audit column builders.
+ *
  * @defaultValue
  * `createdBy` uses `onDelete: 'restrict'`. `updatedBy` and `deletedBy` use `onDelete: 'set null'`.
  */
-export function generateTimestampsWithAudit(options: GenerateTimestampsWithAuditOptions = {}) {
+export function generateTimestampsWithAudit(
+  options: GenerateTimestampsWithAuditOptions = {},
+): AuditColumns {
   if (options.userId) {
     const {
       userId,

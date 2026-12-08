@@ -14,6 +14,7 @@ export default defineHandler(async (event) => {
   if (!fileId) {
     throw new HTTPError('ROUTE_PARAM_MISSING', { status: 400 });
   }
+
   try {
     return await withUploadLock(fileId, caller.caller.id, async () => {
       const file = await loadOwnedFile(fileId, caller.caller.id);

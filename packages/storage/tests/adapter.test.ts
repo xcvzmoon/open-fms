@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { createStorageAdapter, S3StorageAdapter } from '../src/index.ts';
+import { S3StorageAdapter, createStorageAdapter } from '../src/index.ts';
 
 const config = {
   id: 'backend-1',
@@ -33,7 +33,10 @@ describe('S3StorageAdapter', () => {
   test('presigns put with method and content type header', async () => {
     const adapter = createStorageAdapter({ config, credentials });
     const result = await adapter.presignPut({
-      location: { bucket: 'fms-quarantine', key: 'incoming/file' },
+      location: {
+        bucket: 'fms-quarantine',
+        key: 'incoming/file',
+      },
       expiresIn: 900,
       contentType: 'application/octet-stream',
     });

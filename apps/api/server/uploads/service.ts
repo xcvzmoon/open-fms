@@ -1,4 +1,8 @@
 import {
+  type CallerContext,
+  type FileRecord,
+  type UploadPartRecord,
+  type UploadSessionRecord,
   attachMultipartUploadId,
   db,
   uploadParts,
@@ -7,22 +11,16 @@ import {
   loadUploadSessionByFileId,
   markUploadSessionStatus,
   recordUploadPart,
-  type CallerContext,
-  type FileRecord,
-  type UploadPartRecord,
-  type UploadSessionRecord,
 } from '@open-fms/database';
 import {
-  abortFile,
-  completeAndEnqueueScan,
-  createFileWithUploadSession,
-  LifecycleError,
-  markUploading,
   type CreatedFile,
   type FileStatus,
   type UploadMode,
+  completeAndEnqueueScan,
+  createFileWithUploadSession,
+  LifecycleError,
 } from '@open-fms/lifecycle';
-import { createStorageAdapter, isObjectNotFound, type S3StorageAdapter } from '@open-fms/storage';
+import { type S3StorageAdapter, createStorageAdapter, isObjectNotFound } from '@open-fms/storage';
 import { and, eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import * as v from 'valibot';
@@ -134,6 +132,7 @@ export async function ensureMultipartUpload(input: {
     contentType: input.contentType,
     abortSignal: input.signal,
   });
+
   try {
     await attachMultipartUploadId({
       uploadSessionId: input.session.id,
@@ -229,10 +228,16 @@ export async function sealResumableUpload(input: {
   if (parts.length === 0) {
     throw new Error('UPLOAD_PARTS_MISSING');
   }
-  if (parts.length > 10_000) throw new Error('UPLOAD_PART_SEQUENCE_INVALID');
+  if (parts.length > 10_000) {
+    throw new Error('UPLOAD_PART_SEQUENCE_INVALID');
+  }
   let total = 0;
-  for (const part of parts) total += part.sizeBytes;
-  if (total !== input.session.declaredSizeBytes) throw new Error('UPLOAD_SIZE_MISMATCH');
+  for (const part of parts) {
+    total += part.sizeBytes;
+  }
+  if (total !== input.session.declaredSizeBytes) {
+    throw new Error('UPLOAD_SIZE_MISMATCH');
+  }
   assertContiguousParts(parts);
   assertMultipartPartSizes(parts);
 
@@ -242,30 +247,45 @@ export async function sealResumableUpload(input: {
   });
 
   const signal = input.signal;
-  const location = { bucket: input.storage.quarantineBucket, key: input.file.objectKey };
+  const location = {
+    bucket: input.storage.quarantineBucket,
+    key: input.file.objectKey,
+  };
   let etag: string | undefined;
   if (input.session.status === 'completing') {
     try {
-      etag = (await input.storage.headObject({ ...location, abortSignal: signal })).etag;
+      const head = await input.storage.headObject({
+        ...location,
+        abortSignal: signal,
+      });
+      etag = head.etag;
     } catch (error) {
-      if (!(error instanceof Error) || !isObjectNotFound(error)) throw error;
+      if (!(error instanceof Error) || !isObjectNotFound(error)) {
+        throw error;
+      }
     }
   }
-  etag ??= (
-    await input.storage.completeMultipartUpload({
+  if (etag === undefined) {
+    const completed = await input.storage.completeMultipartUpload({
       ...location,
       uploadId: input.session.multipartUploadId,
-      parts: parts.map((part) => ({ partNumber: part.partNumber, etag: part.etag })),
+      parts: parts.map((part) => ({
+        partNumber: part.partNumber,
+        etag: part.etag,
+      })),
       abortSignal: signal,
-    })
-  ).etag;
+    });
+    etag = completed.etag;
+  }
   const sealed = await input.storage.getObject({
     ...location,
     expectedEtag: etag,
     abortSignal: signal,
   });
   const hashed = await hashByteStream(sealed.body, input.session.declaredSizeBytes ?? 0);
-  if (hashed.sizeBytes !== input.session.declaredSizeBytes) throw new Error('UPLOAD_SIZE_MISMATCH');
+  if (hashed.sizeBytes !== input.session.declaredSizeBytes) {
+    throw new Error('UPLOAD_SIZE_MISMATCH');
+  }
   const next = await completeAndEnqueueScan({
     fileId: input.file.id,
     expectedRowVersion: input.file.rowVersion,
@@ -300,15 +320,18 @@ export async function abortResumableUpload(input: {
   }
 }
 
-export type { UploadPartRecord, UploadSessionRecord };
+export type { UploadPartRecord, UploadSessionRecord } from '@open-fms/database';
 
-export { abortFile, completeAndEnqueueScan, markUploading };
+export { abortFile, completeAndEnqueueScan, markUploading } from '@open-fms/lifecycle';
 
 export function parsePartNumber(value: string): number {
-  if (!/^[0-9]+$/.test(value)) throw new Error('UPLOAD_PART_NUMBER_INVALID');
-  const number = Number(value);
-  if (!Number.isSafeInteger(number) || number < 1 || number > 10_000)
+  if (!/^[0-9]+$/u.test(value)) {
     throw new Error('UPLOAD_PART_NUMBER_INVALID');
+  }
+  const number = Number(value);
+  if (!Number.isSafeInteger(number) || number < 1 || number > 10_000) {
+    throw new Error('UPLOAD_PART_NUMBER_INVALID');
+  }
   return number;
 }
 
@@ -317,17 +340,20 @@ export function assertUploadPolicy(
   size: number | null,
   contentType: string | null,
 ): asserts size is number {
-  if (caller.caller.status !== 'active') throw new Error('CALLER_NOT_ACTIVE');
-  if (size === null || !Number.isSafeInteger(size) || size < 0)
+  if (caller.caller.status !== 'active') {
+    throw new Error('CALLER_NOT_ACTIVE');
+  }
+  if (size === null || !Number.isSafeInteger(size) || size < 0) {
     throw new Error('UPLOAD_SIZE_MISMATCH');
-  if (
-    size > caller.caller.maxFileSizeBytes ||
-    (caller.credential?.maxFileSizeBytes != null && size > caller.credential.maxFileSizeBytes)
-  )
+  }
+  const maximumSize = caller.credential?.maxFileSizeBytes ?? caller.caller.maxFileSizeBytes;
+  if (size > caller.caller.maxFileSizeBytes || size > maximumSize) {
     throw new Error('QUOTA_EXCEEDED');
+  }
   for (const types of [caller.caller.allowedContentTypes, caller.credential?.allowedTypes ?? []]) {
-    if (types.length && (!contentType || !types.includes(contentType)))
+    if (types.length > 0 && (!contentType || !types.includes(contentType))) {
       throw new Error('UPLOAD_TYPE_NOT_ALLOWED');
+    }
   }
 }
 
@@ -337,16 +363,20 @@ export function assertUploadOpen(
   mode: UploadMode,
   completing = false,
 ): void {
-  if (session.mode !== mode) throw new Error('UPLOAD_MODE_INVALID');
+  if (session.mode !== mode) {
+    throw new Error('UPLOAD_MODE_INVALID');
+  }
   if (
     session.expiresAt <= new Date() ||
     (session.status !== 'initiated' &&
       session.status !== 'uploading' &&
       !(completing && session.status === 'completing'))
-  )
+  ) {
     throw new Error('UPLOAD_SESSION_INVALID');
-  if (file.status !== 'initiated' && file.status !== 'uploading')
+  }
+  if (file.status !== 'initiated' && file.status !== 'uploading') {
     throw new Error('FILE_TRANSITION_INVALID');
+  }
 }
 
 export function assertUploadHeaders(
@@ -355,9 +385,12 @@ export function assertUploadHeaders(
   contentType: string | null,
 ): void {
   const length = headers.get('content-length');
-  if (length !== null && (!/^[0-9]+$/.test(length) || Number(length) !== size))
+  if (length !== null && (!/^[0-9]+$/u.test(length) || Number(length) !== size)) {
     throw new Error('UPLOAD_SIZE_MISMATCH');
-  if (headers.get('content-type') !== contentType) throw new Error('UPLOAD_TYPE_NOT_ALLOWED');
+  }
+  if (headers.get('content-type') !== contentType) {
+    throw new Error('UPLOAD_TYPE_NOT_ALLOWED');
+  }
 }
 
 export async function loadPreviousPartSize(sessionId: string, partNumber: number): Promise<number> {
