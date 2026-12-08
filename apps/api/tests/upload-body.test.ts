@@ -1,4 +1,5 @@
 import type { Readable } from 'node:stream';
+import { finished } from 'node:stream/promises';
 import { describe, expect, test } from 'vite-plus/test';
 import { hashUploadBody, readPartBody, withUploadCapacity } from '../server/uploads/body.ts';
 
@@ -10,10 +11,10 @@ function bytes(...chunks: number[][]): ReadableStream<Uint8Array> {
     },
   });
 }
-async function drain(body: Readable): Promise<void> {
-  for await (const chunk of body) {
-    void chunk;
-  }
+function drain(body: Readable): Promise<void> {
+  const completion = finished(body, { cleanup: true });
+  body.resume();
+  return completion;
 }
 
 describe('bounded upload bodies', () => {
