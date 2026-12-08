@@ -359,22 +359,6 @@ export async function applyScanVerdict(input: {
   detectedContentType?: string | null;
 }): Promise<{ status: FileStatus }> {
   return db.transaction(async (tx) => {
-    const [job] = await tx
-      .select()
-      .from(scanJobs)
-      .where(
-        and(
-          eq(scanJobs.id, input.scanJobId),
-          eq(scanJobs.fileId, input.fileId),
-          eq(scanJobs.leaseToken, input.leaseToken),
-          eq(scanJobs.status, 'running'),
-          gt(scanJobs.leaseExpiresAt, new Date()),
-        ),
-      )
-      .for('update');
-    if (!job) {
-      throw new LifecycleError('SCAN_LEASE_LOST');
-    }
     const [file] = await tx
       .select()
       .from(files)
@@ -388,6 +372,22 @@ export async function applyScanVerdict(input: {
       .for('update');
     if (!file || file.objectKey !== input.objectKey || file.sealedEtag !== input.sealedEtag) {
       throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+    }
+    const [job] = await tx
+      .select()
+      .from(scanJobs)
+      .where(
+        and(
+          eq(scanJobs.id, input.scanJobId),
+          eq(scanJobs.fileId, input.fileId),
+          eq(scanJobs.leaseToken, input.leaseToken),
+          eq(scanJobs.status, 'running'),
+          gt(scanJobs.leaseExpiresAt, new Date()),
+        ),
+      )
+      .limit(1);
+    if (!job) {
+      throw new LifecycleError('SCAN_LEASE_LOST');
     }
     let promotedEtag: string | undefined;
     if (input.verdict === 'clean') {
@@ -407,8 +407,20 @@ export async function applyScanVerdict(input: {
       }
       promotedEtag = head.etag;
     }
+    const [ownedJob] = await tx
+      .select({ id: scanJobs.id })
+      .from(scanJobs)
+      .where(
+        and(
+          eq(scanJobs.id, job.id),
+          eq(scanJobs.leaseToken, input.leaseToken),
+          eq(scanJobs.status, 'running'),
+          gt(scanJobs.leaseExpiresAt, sql`clock_timestamp()`),
+        ),
+      )
+      .for('update');
     const now = new Date();
-    if (!job.leaseExpiresAt || job.leaseExpiresAt <= now) {
+    if (!ownedJob) {
       throw new LifecycleError('SCAN_LEASE_LOST');
     }
     const patch: NonNullable<GuardedTransitionInput['patch']> = {
@@ -510,11 +522,6 @@ export async function markDeleted(input: {
   expectedRowVersion: number;
 }): Promise<void> {
   await db.transaction(async (tx) => {
-    await tx
-      .select({ id: scanJobs.id })
-      .from(scanJobs)
-      .where(eq(scanJobs.fileId, input.fileId))
-      .for('update');
     const [file] = await tx
       .select()
       .from(files)
