@@ -1,8 +1,9 @@
 # @open-fms/scan-worker
 
 Run `vp run build` in this package, then `vp run start` to start the separate
-`dist/cli.mjs` consumer. SIGINT and SIGTERM cancel active work and polling, remove
-temporary files, destroy storage clients, and close the database pool.
+`dist/cli.mjs` consumer. SIGINT and SIGTERM stop new claims and give the active scan up to
+10 seconds to finish before requesting cancellation. If the worker still
+owns an interrupted job, it returns the job without charging an attempt.
 
 The worker requires `DB_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and
 `CLAMAV_HOST`. `CLAMAV_PORT` defaults to 3310. Antivirus errors fail closed;
@@ -15,13 +16,17 @@ and `SCAN_POLL_INTERVAL_MS` (1000). Times are milliseconds. `SCAN_WORKER_ID`
 defaults to a random UUID. `S3_SESSION_TOKEN` is optional.
 
 Each claim consumes an attempt and receives a fresh lease token. Heartbeats renew
-the lease; a missed renewal cancels work. Expired claimed and running jobs recover
-until their attempt limit, then fail with `SCAN_ATTEMPTS_EXHAUSTED`. Queue updates
-and lifecycle verdicts fence stale attempts with the token and lease expiry.
+the lease, and a missed renewal cancels work. PostgreSQL supplies the clock
+for lease decisions. Recovery handles up to 100 expired jobs per pass. Jobs
+that reach their attempt limit fail with `SCAN_ATTEMPTS_EXHAUSTED`. Queue
+updates and verdict writes check the lease token and expiry. The verdict
+and its diagnostic reason are saved in the same database transaction.
 
 Sealed reads use an ETag condition. Object bytes stream to a private temporary
-file, bounded by the recorded size, caller limit, and configured limit. SHA-256
-is computed while spooling. MIME detection reads an 8 KiB prefix and checks the
+file, bounded by the recorded size, caller limit, and configured limit. The
+worker unlinks the file before writing bytes and reads it through `/dev/fd`.
+The operating system releases the file when its last descriptor closes. The
+worker computes SHA-256 while spooling. MIME detection reads an 8 KiB prefix and checks the
 caller allowlist and declared type. ClamAV receives the file with bounded,
 backpressured INSTREAM frames.
 
