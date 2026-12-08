@@ -4,6 +4,7 @@ import {
   db,
   files,
   scanJobs,
+  scanResults,
   storageBackends,
   uploadSessions,
 } from '@open-fms/database';
@@ -350,6 +351,7 @@ export async function applyScanVerdict(input: {
   scanJobId: string;
   leaseToken: string;
   verdict: 'clean' | 'infected' | 'rejected';
+  scanReason?: string | null;
   storage: LifecycleStorage;
   cleanBucket: string;
   quarantineBucket: string;
@@ -442,6 +444,17 @@ export async function applyScanVerdict(input: {
       },
       tx,
     );
+    await tx.insert(scanResults).values({
+      scanJobId: job.id,
+      fileId: file.id,
+      verdict: input.verdict,
+      engine: 'open-fms-scan-worker',
+      sizeBytes: file.sizeBytes,
+      detectedContentType: input.detectedContentType ?? null,
+      scanPolicyVersion: input.scanPolicyVersion ?? null,
+      details: { reason: input.scanReason ?? null },
+      scannedAt: now,
+    });
     return { status: input.verdict };
   });
 }

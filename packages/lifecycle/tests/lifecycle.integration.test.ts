@@ -720,7 +720,15 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
     expect(uploaded?.purgeAfter).toEqual(uploaded?.retainUntil);
     expect(uploaded?.scannedAt).toBeNull();
     expect(uploaded?.promotedAt).toBeNull();
-    await lifecycle.applyScanVerdict(verdict);
+    await lifecycle.applyScanVerdict({
+      ...verdict,
+      scanReason: 'image/png',
+    });
+    const [result] = await db.db
+      .select()
+      .from(db.scanResults)
+      .where(eq(db.scanResults.scanJobId, verdict.scanJobId));
+    expect(result?.details).toEqual({ reason: 'image/png' });
     const [clean] = await db.db.select().from(db.files).where(eq(db.files.id, created.fileId));
     expect(clean?.scannedAt).toBeInstanceOf(Date);
     expect(clean?.promotedAt).toEqual(clean?.scannedAt);

@@ -180,6 +180,7 @@ export async function processNextScanJob(
       scanJobId: claimed.id,
       leaseToken: claimed.leaseToken,
       verdict,
+      scanReason: reason,
       detectedContentType,
       storage: {
         copyObject: async (input) => {
