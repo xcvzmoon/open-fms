@@ -8,6 +8,7 @@ import {
   loadStorageBackend,
   markScanJobRunning,
   reclaimExpiredScanLeases,
+  releaseScanJob,
 } from '@open-fms/database';
 import { applyScanVerdict, markScanning } from '@open-fms/lifecycle';
 import { createStorageAdapter } from '@open-fms/storage';
@@ -225,16 +226,12 @@ export async function processNextScanJob(
       reason,
     };
   } catch {
-    await failScanJob({
-      jobId: claimed.id,
-      leaseToken: claimed.leaseToken,
-      reason: workSignal.aborted ? 'SCAN_ABORTED' : 'SCAN_FAILED',
-      retry: true,
-    });
-    return {
-      status: 'failed',
-      reason: 'SCAN_FAILED',
-    };
+    return await finishInterruptedScan(
+      claimed.id,
+      claimed.leaseToken,
+      signal.aborted,
+      workSignal.aborted,
+    );
   } finally {
     workSignal.removeEventListener('abort', destroyStorage);
     heartbeatStop.abort();
@@ -247,11 +244,45 @@ export async function processNextScanJob(
   }
 }
 
-export async function runScanWorker(config: ScanWorkerConfig, signal: AbortSignal): Promise<void> {
+async function finishInterruptedScan(
+  jobId: string,
+  leaseToken: string,
+  shutdown: boolean,
+  aborted: boolean,
+): Promise<ScanOutcome> {
+  if (shutdown) {
+    await releaseScanJob(jobId, leaseToken);
+    return {
+      status: 'skipped',
+      reason: 'SCAN_SHUTDOWN',
+    };
+  }
+  await failScanJob({
+    jobId,
+    leaseToken,
+    reason: aborted ? 'SCAN_ABORTED' : 'SCAN_FAILED',
+    retry: true,
+  });
+  return {
+    status: 'failed',
+    reason: 'SCAN_FAILED',
+  };
+}
+
+export async function runScanWorker(
+  config: ScanWorkerConfig,
+  signal: AbortSignal,
+  activeJobSignal = signal,
+): Promise<void> {
+  let nextRecovery = 0;
   await runWorkerLoop(
     async () => {
-      await reclaimExpiredScanLeases();
-      return processNextScanJob(config, signal);
+      if (performance.now() >= nextRecovery) {
+        nextRecovery = performance.now() + 30_000;
+        await reclaimExpiredScanLeases();
+      }
+      signal.throwIfAborted();
+      return processNextScanJob(config, activeJobSignal);
     },
     signal,
     config.pollIntervalMs,

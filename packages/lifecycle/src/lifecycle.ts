@@ -384,7 +384,7 @@ export async function applyScanVerdict(input: {
           eq(scanJobs.fileId, input.fileId),
           eq(scanJobs.leaseToken, input.leaseToken),
           eq(scanJobs.status, 'running'),
-          gt(scanJobs.leaseExpiresAt, new Date()),
+          gt(scanJobs.leaseExpiresAt, sql`clock_timestamp()`),
         ),
       )
       .limit(1);
