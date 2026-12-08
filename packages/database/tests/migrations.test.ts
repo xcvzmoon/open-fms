@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vite-plus/test';
 
@@ -52,7 +52,7 @@ describe('migration pipeline', () => {
 
   test('handwritten migration stays schema-qualified to fms', () => {
     const sql = migrationSql(migrationNames()[1]);
-    expect(sql).not.toMatch(/FROM\s+public\./i);
+    expect(sql).not.toMatch(/FROM\s+public\./iu);
     expect(sql).toContain('"fms"."');
   });
 });

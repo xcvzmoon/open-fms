@@ -2,10 +2,10 @@ import { getTableColumns } from 'drizzle-orm';
 import { pgTable, uuid } from 'drizzle-orm/pg-core';
 import { describe, expect, test } from 'vite-plus/test';
 import {
+  TIMESTAMP_CONFIG,
   generateTimestamps,
   generateTimestampsWithAudit,
   generateUuid,
-  TIMESTAMP_CONFIG,
 } from '../src/helpers/index.ts';
 
 describe('generateUuid', () => {
@@ -37,7 +37,7 @@ describe('generateUuid', () => {
 
     const generated = column.defaultFn?.();
     expect(generated).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
     );
   });
 });

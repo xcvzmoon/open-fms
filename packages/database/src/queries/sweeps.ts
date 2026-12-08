@@ -44,9 +44,14 @@ export async function listStaleUploadFiles(now = new Date()): Promise<StaleUploa
     )
     .limit(100);
   const result: StaleUploadFile[] = [];
-  for (const row of rows)
-    if (row.status === 'initiated' || row.status === 'uploading')
-      result.push({ ...row, status: row.status });
+  for (const row of rows) {
+    if (row.status === 'initiated' || row.status === 'uploading') {
+      result.push({
+        ...row,
+        status: row.status,
+      });
+    }
+  }
   return result;
 }
 export async function listPurgeableFiles(now = new Date()): Promise<PurgeableFile[]> {
@@ -71,14 +76,19 @@ export async function listPurgeableFiles(now = new Date()): Promise<PurgeableFil
     )
     .limit(100);
   const result: PurgeableFile[] = [];
-  for (const row of rows)
+  for (const row of rows) {
     if (
       row.status === 'clean' ||
       row.status === 'infected' ||
       row.status === 'rejected' ||
       row.status === 'failed' ||
       row.status === 'deleted'
-    )
-      result.push({ ...row, status: row.status });
+    ) {
+      result.push({
+        ...row,
+        status: row.status,
+      });
+    }
+  }
   return result;
 }

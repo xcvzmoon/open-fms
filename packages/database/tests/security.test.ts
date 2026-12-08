@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vite-plus/test';
 import { isEmailDomainAllowed } from '../src/security/email.ts';
 import {
+  type TokenPepper,
   generateHashedToken,
   hashToken,
   verifyTokenHash,
-  type TokenPepper,
 } from '../src/security/tokens.ts';
 
 const pepper: TokenPepper = {

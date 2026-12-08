@@ -32,6 +32,9 @@ export type CallerContext = {
 /**
  * Loads FMS tenant policy. Better Auth owns keys and permissions;
  * CIDR and size limits stay in `caller_credentials`.
+ * @param ownerUserId Owner of the caller.
+ * @param keyId Better Auth key to match against caller credentials.
+ * @returns The active caller and its credential policy, or null if access is unavailable.
  */
 export async function loadCallerContext(
   ownerUserId: string,
@@ -57,7 +60,9 @@ export async function loadCallerContext(
     .select()
     .from(authUsers)
     .where(and(eq(authUsers.id, ownerUserId), eq(authUsers.emailVerified, true)));
-  if (!owner || owner.email !== callerRow.ownerEmail || !callerRow.ownerVerifiedAt) return null;
+  if (!owner || owner.email !== callerRow.ownerEmail || !callerRow.ownerVerifiedAt) {
+    return null;
+  }
 
   const caller: CallerRecord = {
     id: callerRow.id,
@@ -72,7 +77,10 @@ export async function loadCallerContext(
   };
 
   if (!keyId) {
-    return { caller, credential: null };
+    return {
+      caller,
+      credential: null,
+    };
   }
 
   const credentialRows = await db
@@ -110,8 +118,12 @@ export async function consumeCallerRateLimit(
   callerId: string,
   limit: number | null,
 ): Promise<boolean> {
-  if (limit === null) return true;
-  if (limit < 1) return false;
+  if (limit === null) {
+    return true;
+  }
+  if (limit < 1) {
+    return false;
+  }
   const reset = sql`(${callers.rateWindowStart} is null or ${callers.rateWindowStart} <= clock_timestamp() - interval '1 second')`;
   const rows = await db
     .update(callers)

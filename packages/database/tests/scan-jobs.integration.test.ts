@@ -6,7 +6,9 @@ const adminUrl = process.env.SCAN_TEST_ADMIN_URL;
 test.skipIf(!adminUrl)(
   'scan leases fence stale attempts, recover running work, and exhaust claims',
   async () => {
-    if (!adminUrl) throw new Error('SCAN_TEST_ADMIN_REQUIRED');
+    if (!adminUrl) {
+      throw new Error('SCAN_TEST_ADMIN_REQUIRED');
+    }
     const databaseName = `scan_test_${randomUUID().replaceAll('-', '')}`;
     const admin = postgres(adminUrl, { max: 1 });
     const target = new URL(adminUrl);
@@ -33,17 +35,21 @@ test.skipIf(!adminUrl)(
       close = client.closeDatabase;
       const id = randomUUID();
       await fixture`INSERT INTO fms.scan_jobs (id, file_id) VALUES (${id}, ${randomUUID()})`;
-      const first = await queue.claimNextScanJob('first', 60000);
-      if (!first) throw new Error('SCAN_TEST_CLAIM_FAILED');
+      const first = await queue.claimNextScanJob('first', 60_000);
+      if (!first) {
+        throw new Error('SCAN_TEST_CLAIM_FAILED');
+      }
       expect(first.attemptCount).toBe(1);
       expect(await queue.markScanJobRunning(id, 'wrong')).toBe(false);
       expect(await queue.markScanJobRunning(id, first.leaseToken)).toBe(true);
       await fixture`UPDATE fms.scan_jobs SET lease_expires_at = now() - interval '1 second' WHERE id = ${id}`;
       expect(await queue.completeScanJob(id, first.leaseToken)).toBe(false);
-      expect(await queue.heartbeatScanJob(id, first.leaseToken, 60000)).toBe(false);
+      expect(await queue.heartbeatScanJob(id, first.leaseToken, 60_000)).toBe(false);
       expect(await queue.reclaimExpiredScanLeases()).toBe(1);
-      const second = await queue.claimNextScanJob('second', 60000);
-      if (!second) throw new Error('SCAN_TEST_RECLAIM_FAILED');
+      const second = await queue.claimNextScanJob('second', 60_000);
+      if (!second) {
+        throw new Error('SCAN_TEST_RECLAIM_FAILED');
+      }
       expect(second.attemptCount).toBe(2);
       expect(second.leaseToken).not.toBe(first.leaseToken);
       expect(
@@ -66,8 +72,11 @@ test.skipIf(!adminUrl)(
         attempt_count: 2,
       });
     } finally {
-      if (previousUrl === undefined) delete process.env.DB_URL;
-      else process.env.DB_URL = previousUrl;
+      if (previousUrl === undefined) {
+        delete process.env.DB_URL;
+      } else {
+        process.env.DB_URL = previousUrl;
+      }
       await close?.();
       await fixture?.end({ timeout: 1 });
       await admin.unsafe(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);

@@ -5,7 +5,7 @@ import { storedApiKeyPermissionsSchema } from '../auth/permissions.ts';
 import { authApiKeys, authUsers } from '../auth/schema.ts';
 import { db } from '../client.ts';
 import { isEmailDomainAllowed } from '../security/email.ts';
-import { generateHashedToken, hashToken, type TokenPepper } from '../security/tokens.ts';
+import { type TokenPepper, generateHashedToken, hashToken } from '../security/tokens.ts';
 import {
   auditEvents,
   callerCredentials,
@@ -43,7 +43,7 @@ export type IssuedSetupCode = {
   expiresAt: Date;
 };
 
-export { isEmailDomainAllowed };
+export { isEmailDomainAllowed } from '../security/email.ts';
 
 export async function loadSignupSettings(): Promise<SignupSettings> {
   const rows = await db
@@ -56,7 +56,9 @@ export async function loadSignupSettings(): Promise<SignupSettings> {
     return defaultSignupSettings;
   }
   const parsed = v.safeParse(signupSettingsValueSchema, row.value);
-  if (!parsed.success) throw new Error('SIGNUP_SETTINGS_INVALID');
+  if (!parsed.success) {
+    throw new Error('SIGNUP_SETTINGS_INVALID');
+  }
   const value = parsed.output;
   return {
     mode: value.mode ?? defaultSignupSettings.mode,
@@ -73,10 +75,18 @@ export async function saveSignupSettings(
   await db.transaction(async (tx) => {
     await tx
       .insert(serviceSettings)
-      .values({ key: 'signup', value: settings, updatedBy })
+      .values({
+        key: 'signup',
+        value: settings,
+        updatedBy,
+      })
       .onConflictDoUpdate({
         target: serviceSettings.key,
-        set: { value: settings, updatedBy, updatedAt: new Date() },
+        set: {
+          value: settings,
+          updatedBy,
+          updatedAt: new Date(),
+        },
       });
     await tx.insert(auditEvents).values({
       actorType: 'admin',
@@ -90,9 +100,12 @@ export async function saveSignupSettings(
 
 export async function assertSignupAllowed(email: string): Promise<void> {
   const settings = await loadSignupSettings();
-  if (settings.mode === 'disabled') throw new Error('SIGNUP_DISABLED');
-  if (!isEmailDomainAllowed(email, settings.allowedDomains))
+  if (settings.mode === 'disabled') {
+    throw new Error('SIGNUP_DISABLED');
+  }
+  if (!isEmailDomainAllowed(email, settings.allowedDomains)) {
     throw new Error('SIGNUP_DOMAIN_NOT_ALLOWED');
+  }
 }
 
 export async function createSelfSignupCaller(input: {
@@ -108,7 +121,9 @@ export async function createSelfSignupCaller(input: {
       .from(authUsers)
       .where(and(eq(authUsers.id, input.ownerUserId), eq(authUsers.emailVerified, true)))
       .for('update');
-    if (!user) throw new Error('VERIFIED_ACCOUNT_REQUIRED');
+    if (!user) {
+      throw new Error('VERIFIED_ACCOUNT_REQUIRED');
+    }
     await assertSignupAllowed(user.email);
     const [caller] = await tx
       .insert(callers)
@@ -122,10 +137,14 @@ export async function createSelfSignupCaller(input: {
         createdBy: user.id,
       })
       .returning();
-    if (!caller) throw new Error('SIGNUP_CREATE_FAILED');
-    await tx
-      .insert(setupCodes)
-      .values({ callerId: caller.id, codeHash: generated.hash, expiresAt });
+    if (!caller) {
+      throw new Error('SIGNUP_CREATE_FAILED');
+    }
+    await tx.insert(setupCodes).values({
+      callerId: caller.id,
+      codeHash: generated.hash,
+      expiresAt,
+    });
     await tx.insert(auditEvents).values({
       actorType: 'caller',
       actorId: user.id,
@@ -135,7 +154,11 @@ export async function createSelfSignupCaller(input: {
       callerId: caller.id,
       outcome: 'success',
     });
-    return { callerId: caller.id, code: generated.plaintext, expiresAt };
+    return {
+      callerId: caller.id,
+      code: generated.plaintext,
+      expiresAt,
+    };
   });
 }
 
@@ -157,20 +180,28 @@ export async function issueSetupCode(
         ),
       )
       .for('update');
-    if (!caller) throw new Error('CALLER_NOT_FOUND');
+    if (!caller) {
+      throw new Error('CALLER_NOT_FOUND');
+    }
     const [recent] = await tx
       .select()
       .from(setupCodes)
       .where(
         and(
           eq(setupCodes.callerId, callerId),
-          gt(setupCodes.createdAt, new Date(Date.now() - 60000)),
+          gt(setupCodes.createdAt, new Date(Date.now() - 60_000)),
         ),
       )
       .limit(1);
-    if (recent) throw new Error('SETUP_CODE_RATE_LIMIT');
+    if (recent) {
+      throw new Error('SETUP_CODE_RATE_LIMIT');
+    }
     await tx.delete(setupCodes).where(eq(setupCodes.callerId, callerId));
-    await tx.insert(setupCodes).values({ callerId, codeHash: generated.hash, expiresAt });
+    await tx.insert(setupCodes).values({
+      callerId,
+      codeHash: generated.hash,
+      expiresAt,
+    });
     await tx.insert(auditEvents).values({
       actorType: 'system',
       action: 'setup_code.issued',
@@ -180,7 +211,11 @@ export async function issueSetupCode(
       outcome: 'success',
     });
   });
-  return { callerId, code: generated.plaintext, expiresAt };
+  return {
+    callerId,
+    code: generated.plaintext,
+    expiresAt,
+  };
 }
 
 export async function redeemSetupCode(input: {
@@ -190,7 +225,9 @@ export async function redeemSetupCode(input: {
 }): Promise<{ callerId: string }> {
   const now = new Date();
   const settings = await loadSignupSettings();
-  if (settings.mode === 'disabled') throw new Error('SIGNUP_DISABLED');
+  if (settings.mode === 'disabled') {
+    throw new Error('SIGNUP_DISABLED');
+  }
   return db.transaction(async (tx) => {
     const [caller] = await tx
       .select()
@@ -203,13 +240,19 @@ export async function redeemSetupCode(input: {
         ),
       )
       .for('update');
-    if (!caller || caller.createdAt.getTime() <= now.getTime() - settings.maxPendingDays * 86400000)
+    if (
+      !caller ||
+      caller.createdAt.getTime() <= now.getTime() - settings.maxPendingDays * 86_400_000
+    ) {
       throw new Error('SETUP_CODE_INVALID');
+    }
     const [user] = await tx
       .select()
       .from(authUsers)
       .where(and(eq(authUsers.id, input.ownerUserId), eq(authUsers.emailVerified, true)));
-    if (!user || user.email !== caller.ownerEmail) throw new Error('VERIFIED_ACCOUNT_REQUIRED');
+    if (!user || user.email !== caller.ownerEmail) {
+      throw new Error('VERIFIED_ACCOUNT_REQUIRED');
+    }
     const [code] = await tx
       .update(setupCodes)
       .set({ redeemedAt: now })
@@ -222,7 +265,9 @@ export async function redeemSetupCode(input: {
         ),
       )
       .returning();
-    if (!code) throw new Error('SETUP_CODE_INVALID');
+    if (!code) {
+      throw new Error('SETUP_CODE_INVALID');
+    }
     const needsApproval = settings.mode === 'admin_approval' || settings.requireAdminApproval;
     await tx
       .update(callers)
@@ -256,24 +301,28 @@ export async function approveCaller(input: {
       .from(callers)
       .where(and(eq(callers.id, input.callerId), isNull(callers.deletedAt)))
       .for('update');
-    if (!caller) throw new Error('CALLER_NOT_FOUND');
+    if (!caller) {
+      throw new Error('CALLER_NOT_FOUND');
+    }
     const [user] = await tx.select().from(authUsers).where(eq(authUsers.id, caller.ownerUserId));
     const now = new Date();
+    const verified =
+      caller.ownerVerifiedAt && user?.emailVerified && user.email === caller.ownerEmail;
+    const approvedStatus = verified ? 'active' : 'pending_verification';
     await tx
       .update(callers)
       .set({
         approvedAt: input.approve ? now : null,
-        status: input.approve
-          ? caller.ownerVerifiedAt && user?.emailVerified && user.email === caller.ownerEmail
-            ? 'active'
-            : 'pending_verification'
-          : 'disabled',
+        status: input.approve ? approvedStatus : 'disabled',
       })
       .where(eq(callers.id, caller.id));
     if (!input.approve) {
       await tx
         .update(callerCredentials)
-        .set({ revokedAt: now, revokedReason: 'caller.disabled' })
+        .set({
+          revokedAt: now,
+          revokedReason: 'caller.disabled',
+        })
         .where(eq(callerCredentials.callerId, caller.id));
       await tx
         .update(authApiKeys)
@@ -301,7 +350,10 @@ export async function revokeCallerCredential(input: {
   await db.transaction(async (tx) => {
     const [credential] = await tx
       .update(callerCredentials)
-      .set({ revokedAt: new Date(), revokedReason: input.reason })
+      .set({
+        revokedAt: new Date(),
+        revokedReason: input.reason,
+      })
       .where(
         and(
           eq(callerCredentials.callerId, input.callerId),
@@ -310,7 +362,9 @@ export async function revokeCallerCredential(input: {
         ),
       )
       .returning();
-    if (!credential) throw new Error('CREDENTIAL_NOT_FOUND');
+    if (!credential) {
+      throw new Error('CREDENTIAL_NOT_FOUND');
+    }
     await tx.update(authApiKeys).set({ enabled: false }).where(eq(authApiKeys.id, input.keyId));
     await tx.insert(auditEvents).values({
       actorType: 'admin',
@@ -320,7 +374,10 @@ export async function revokeCallerCredential(input: {
       targetId: credential.id,
       callerId: input.callerId,
       outcome: 'success',
-      metadata: { keyId: input.keyId, reason: input.reason },
+      metadata: {
+        keyId: input.keyId,
+        reason: input.reason,
+      },
     });
   });
 }
@@ -348,19 +405,24 @@ export async function issueCallerCredential(
       .from(callers)
       .where(and(eq(callers.id, callerId), eq(callers.status, 'active'), isNull(callers.deletedAt)))
       .for('update');
-    if (!caller) throw new Error('CALLER_NOT_FOUND');
+    if (!caller) {
+      throw new Error('CALLER_NOT_FOUND');
+    }
     const [user] = await tx
       .select()
       .from(authUsers)
       .where(and(eq(authUsers.id, caller.ownerUserId), eq(authUsers.emailVerified, true)))
       .for('update');
-    if (!user || user.email !== caller.ownerEmail || !caller.ownerVerifiedAt)
+    if (!user || user.email !== caller.ownerEmail || !caller.ownerVerifiedAt) {
       throw new Error('VERIFIED_ACCOUNT_REQUIRED');
+    }
     const [key] = await tx
       .select()
       .from(authApiKeys)
       .where(and(eq(authApiKeys.id, keyId), eq(authApiKeys.referenceId, caller.ownerUserId)));
-    if (!key) throw new Error('CREDENTIAL_NOT_FOUND');
+    if (!key) {
+      throw new Error('CREDENTIAL_NOT_FOUND');
+    }
     await tx.insert(callerCredentials).values({
       ...policy,
       callerId,
@@ -372,7 +434,10 @@ export async function issueCallerCredential(
     if (oldKeyId) {
       const [old] = await tx
         .update(callerCredentials)
-        .set({ revokedAt: new Date(), revokedReason: 'rotated' })
+        .set({
+          revokedAt: new Date(),
+          revokedReason: 'rotated',
+        })
         .where(
           and(
             eq(callerCredentials.callerId, callerId),
@@ -381,7 +446,9 @@ export async function issueCallerCredential(
           ),
         )
         .returning();
-      if (!old) throw new Error('CREDENTIAL_NOT_FOUND');
+      if (!old) {
+        throw new Error('CREDENTIAL_NOT_FOUND');
+      }
       await tx.update(authApiKeys).set({ enabled: false }).where(eq(authApiKeys.id, oldKeyId));
     }
     await tx.insert(auditEvents).values({
@@ -402,7 +469,9 @@ export async function bootstrapAdmin(ownerUserId: string): Promise<void> {
       .from(authUsers)
       .where(and(eq(authUsers.id, ownerUserId), eq(authUsers.emailVerified, true)))
       .for('update');
-    if (!user) throw new Error('VERIFIED_ACCOUNT_REQUIRED');
+    if (!user) {
+      throw new Error('VERIFIED_ACCOUNT_REQUIRED');
+    }
     const now = new Date();
     const [caller] = await tx
       .insert(callers)
@@ -428,7 +497,9 @@ export async function bootstrapAdmin(ownerUserId: string): Promise<void> {
         },
       })
       .returning();
-    if (!caller) throw new Error('CALLER_NOT_FOUND');
+    if (!caller) {
+      throw new Error('CALLER_NOT_FOUND');
+    }
     await tx.insert(auditEvents).values({
       actorType: 'system',
       actorId: ownerUserId,
@@ -450,7 +521,7 @@ export async function purgeExpiredSetupCodes(now = new Date()): Promise<number> 
       .where(
         and(
           eq(callers.status, 'pending_verification'),
-          lt(callers.createdAt, new Date(now.getTime() - settings.maxPendingDays * 86400000)),
+          lt(callers.createdAt, new Date(now.getTime() - settings.maxPendingDays * 86_400_000)),
         ),
       )
       .returning({ id: callers.id });
@@ -459,7 +530,10 @@ export async function purgeExpiredSetupCodes(now = new Date()): Promise<number> 
       await tx.delete(setupCodes).where(inArray(setupCodes.callerId, callerIds));
       await tx
         .update(callerCredentials)
-        .set({ revokedAt: now, revokedReason: 'caller.pending_expired' })
+        .set({
+          revokedAt: now,
+          revokedReason: 'caller.pending_expired',
+        })
         .where(inArray(callerCredentials.callerId, callerIds));
       await tx.insert(auditEvents).values(
         expired.map(({ id }) => ({
@@ -485,16 +559,24 @@ export async function loadCredentialOwner(callerId: string): Promise<string> {
     .select()
     .from(callers)
     .where(and(eq(callers.id, callerId), eq(callers.status, 'active'), isNull(callers.deletedAt)));
-  if (!caller) throw new Error('CALLER_NOT_FOUND');
+  if (!caller) {
+    throw new Error('CALLER_NOT_FOUND');
+  }
   return caller.ownerUserId;
 }
 
 export async function loadCredentialPolicy(
   callerId: string,
   keyId: string,
-): Promise<{ policy: CredentialPolicyInput; permissions: ApiKeyPermissions }> {
+): Promise<{
+  policy: CredentialPolicyInput;
+  permissions: ApiKeyPermissions;
+}> {
   const [record] = await db
-    .select({ credential: callerCredentials, permissions: authApiKeys.permissions })
+    .select({
+      credential: callerCredentials,
+      permissions: authApiKeys.permissions,
+    })
     .from(callerCredentials)
     .innerJoin(callers, eq(callers.id, callerCredentials.callerId))
     .innerJoin(
@@ -515,9 +597,13 @@ export async function loadCredentialPolicy(
         gt(authApiKeys.expiresAt, new Date()),
       ),
     );
-  if (!record) throw new Error('CREDENTIAL_NOT_FOUND');
+  if (!record) {
+    throw new Error('CREDENTIAL_NOT_FOUND');
+  }
   const parsed = v.safeParse(storedApiKeyPermissionsSchema, record.permissions);
-  if (!parsed.success) throw new Error('CREDENTIAL_PERMISSIONS_INVALID');
+  if (!parsed.success) {
+    throw new Error('CREDENTIAL_PERMISSIONS_INVALID');
+  }
   const { credential } = record;
   return {
     permissions: parsed.output,
@@ -536,9 +622,10 @@ export async function discardUnissuedKey(keyId: string): Promise<void> {
   await db.update(authApiKeys).set({ enabled: false }).where(eq(authApiKeys.id, keyId));
 }
 
-export async function loadPendingCaller(
-  ownerUserId: string,
-): Promise<{ callerId: string; email: string }> {
+export async function loadPendingCaller(ownerUserId: string): Promise<{
+  callerId: string;
+  email: string;
+}> {
   const settings = await loadSignupSettings();
   const [caller] = await db
     .select()
@@ -548,9 +635,14 @@ export async function loadPendingCaller(
         eq(callers.ownerUserId, ownerUserId),
         eq(callers.status, 'pending_verification'),
         isNull(callers.deletedAt),
-        gt(callers.createdAt, new Date(Date.now() - settings.maxPendingDays * 86400000)),
+        gt(callers.createdAt, new Date(Date.now() - settings.maxPendingDays * 86_400_000)),
       ),
     );
-  if (!caller?.ownerEmail) throw new Error('CALLER_NOT_FOUND');
-  return { callerId: caller.id, email: caller.ownerEmail };
+  if (!caller?.ownerEmail) {
+    throw new Error('CALLER_NOT_FOUND');
+  }
+  return {
+    callerId: caller.id,
+    email: caller.ownerEmail,
+  };
 }

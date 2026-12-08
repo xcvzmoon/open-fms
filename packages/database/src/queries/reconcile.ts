@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNull, isNotNull } from 'drizzle-orm';
+import { and, asc, eq, gt, isNotNull, isNull } from 'drizzle-orm';
 import { db } from '../client.ts';
 import { files, storageBackends } from '../tables/index.ts';
 
@@ -14,14 +14,21 @@ export type ReconcileResult = {
   mismatchCount: number;
   truncated: boolean;
   storageErrorCount: number;
-  storageErrors: { fileId: string; code: string }[];
+  storageErrors: {
+    fileId: string;
+    code: string;
+  }[];
+};
+type ReconcileLocation = {
+  bucket: string;
+  key: string;
 };
 export type ReconcileStorage = {
-  headObject(location: {
-    bucket: string;
-    key: string;
-  }): Promise<{ etag: string; contentLength: number }>;
-  destroy(): void;
+  headObject: (location: ReconcileLocation) => Promise<{
+    etag: string;
+    contentLength: number;
+  }>;
+  destroy: () => void;
 };
 export type ReconcileCredentials = {
   accessKeyId: string;
@@ -58,7 +65,9 @@ async function* loadLiveFilePages(): AsyncGenerator<ReconcileRow[]> {
       )
       .orderBy(asc(files.id))
       .limit(200);
-    if (rows.length === 0) return;
+    if (rows.length === 0) {
+      return;
+    }
     yield rows;
     cursor = rows.at(-1)?.id;
   }
@@ -82,7 +91,9 @@ export async function reconcileObjectPages(
   const workers = Math.min(4, Math.max(1, Math.floor(concurrency) || 1));
   function recordError(fileId: string, code: string): void {
     result.storageErrorCount += 1;
-    if (result.storageErrors.length < 1000) result.storageErrors.push({ fileId, code });
+    if (result.storageErrors.length < 1000) {
+      result.storageErrors.push({ fileId, code });
+    }
   }
   async function checkRow(row: ReconcileRow): Promise<void> {
     const backend = row.backend;
@@ -93,7 +104,7 @@ export async function reconcileObjectPages(
     try {
       let pending = adapters.get(backend.id);
       if (!pending) {
-        pending = Promise.resolve().then(() => storageForBackend(backend));
+        pending = Promise.resolve().then(async () => storageForBackend(backend));
         adapters.set(backend.id, pending);
       }
       const storage = await pending;
@@ -104,7 +115,10 @@ export async function reconcileObjectPages(
       const bucket = row.status === 'clean' ? backend.cleanBucket : backend.quarantineBucket;
       let observed: ReconcileMismatch['observed'] = 'object_present';
       try {
-        await storage.headObject({ bucket, key: row.objectKey });
+        await storage.headObject({
+          bucket,
+          key: row.objectKey,
+        });
       } catch (error) {
         if (!(error instanceof Error) || !isNotFound(error)) {
           recordError(row.id, 'STORAGE_HEAD_FAILED');
@@ -117,7 +131,12 @@ export async function reconcileObjectPages(
       if (observed !== expected) {
         result.mismatchCount += 1;
         if (result.mismatches.length < 1000) {
-          result.mismatches.push({ fileId: row.id, objectKey: row.objectKey, expected, observed });
+          result.mismatches.push({
+            fileId: row.id,
+            objectKey: row.objectKey,
+            expected,
+            observed,
+          });
         }
       }
     } catch {
@@ -130,9 +149,12 @@ export async function reconcileObjectPages(
       await Promise.all(
         Array.from({ length: workers }, async () => {
           while (next < rows.length) {
-            const row = rows[next++];
-            // oxlint-disable-next-line no-await-in-loop -- Await each worker operation to keep HEAD concurrency bounded.
-            if (row) await checkRow(row);
+            const row = rows[next];
+            next += 1;
+            if (row) {
+              // oxlint-disable-next-line no-await-in-loop -- Keep the number of concurrent HEAD requests bounded.
+              await checkRow(row);
+            }
           }
         }),
       );

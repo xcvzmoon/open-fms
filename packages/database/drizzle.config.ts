@@ -5,7 +5,7 @@ const dbUrlSchema = v.optional(
   v.pipe(
     v.string('DB_URL must be a string'),
     v.url('DB_URL must be a valid URL'),
-    v.regex(/^postgres(?:ql)?:\/\//, 'DB_URL must be a PostgreSQL connection string'),
+    v.regex(/^postgres(?:ql)?:\/\//u, 'DB_URL must be a PostgreSQL connection string'),
   ),
 );
 

@@ -1,3 +1,4 @@
+import type { SQL } from 'drizzle-orm';
 import { and, eq, gt, inArray, isNull, lte, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import * as v from 'valibot';
@@ -34,6 +35,9 @@ export type ScanJobFileContext = {
 
 /**
  * Claims one ready scan job with `FOR UPDATE SKIP LOCKED`.
+ * @param workerId Worker that owns the lease.
+ * @param leaseMs Lease duration in milliseconds.
+ * @returns The claimed job, or null if no job was claimed.
  */
 export async function claimNextScanJob(
   workerId: string,
@@ -90,7 +94,7 @@ export async function claimNextScanJob(
   });
 }
 
-function ownedLease(jobId: string, leaseToken: string) {
+function ownedLease(jobId: string, leaseToken: string): SQL | undefined {
   return and(
     eq(scanJobs.id, jobId),
     eq(scanJobs.leaseToken, leaseToken),
@@ -102,7 +106,10 @@ function ownedLease(jobId: string, leaseToken: string) {
 export async function markScanJobRunning(jobId: string, leaseToken: string): Promise<boolean> {
   const rows = await db
     .update(scanJobs)
-    .set({ status: 'running', startedAt: new Date() })
+    .set({
+      status: 'running',
+      startedAt: new Date(),
+    })
     .where(and(ownedLease(jobId, leaseToken), eq(scanJobs.status, 'claimed')))
     .returning({ id: scanJobs.id });
   return rows.length === 1;
