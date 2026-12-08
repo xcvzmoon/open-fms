@@ -26,7 +26,9 @@ export default defineHandler(async (event) => {
   }
   try {
     const user = event.context.user;
-    if (!user) throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+    if (!user) {
+      throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+    }
     return await handleRedeemSetupCode(parsed.output.code, user.id);
   } catch (error) {
     const failure =

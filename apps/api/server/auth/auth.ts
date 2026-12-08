@@ -35,8 +35,9 @@ export function createAuth(
         create: {
           async before(user) {
             try {
-              if (permittedEmail === undefined || user.email.toLowerCase() !== permittedEmail)
+              if (permittedEmail === undefined || user.email.toLowerCase() !== permittedEmail) {
                 await assertSignupAllowed(user.email);
+              }
             } catch {
               throw new APIError('FORBIDDEN', { message: 'SIGNUP_NOT_ALLOWED' });
             }
@@ -83,8 +84,14 @@ export function createAuth(
       max: 100,
       storage: 'database',
       customRules: {
-        '/sign-in/email': { window: 60, max: 5 },
-        '/sign-up/email': { window: 60, max: 3 },
+        '/sign-in/email': {
+          window: 60,
+          max: 5,
+        },
+        '/sign-up/email': {
+          window: 60,
+          max: 3,
+        },
       },
     },
     advanced: {

@@ -17,6 +17,7 @@ export function resolveOtelConfig(
 /**
  * Starts the NodeSDK when OTEL_ENABLED=true. Import from a Nitro plugin
  * before routes serve traffic.
+ * @returns A function that shuts down the SDK if it was started.
  */
 export async function bootstrapOtel(): Promise<() => Promise<void>> {
   const config = resolveOtelConfig();
@@ -32,7 +33,7 @@ export async function bootstrapOtel(): Promise<() => Promise<void>> {
   };
   if (config.otlpEndpoint) {
     sdkOptions.traceExporter = new OTLPTraceExporter({
-      url: `${config.otlpEndpoint.replace(/\/$/, '')}/v1/traces`,
+      url: `${config.otlpEndpoint.replace(/\/$/u, '')}/v1/traces`,
     });
   }
 

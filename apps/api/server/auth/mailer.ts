@@ -10,7 +10,7 @@ const sourceSchema = v.object({
   MAIL_MODE: v.optional(v.picklist(['mock', 'smtp'], 'MAIL_ENV_MODE_INVALID')),
   SMTP_HOST: v.optional(v.string()),
   SMTP_PORT: v.optional(
-    v.pipe(v.string(), v.regex(/^\d+$/, 'MAIL_ENV_PORT_INVALID'), v.transform(Number)),
+    v.pipe(v.string(), v.regex(/^\d+$/u, 'MAIL_ENV_PORT_INVALID'), v.transform(Number)),
   ),
 });
 

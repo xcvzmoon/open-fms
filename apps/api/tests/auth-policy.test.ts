@@ -43,7 +43,9 @@ describe('resource credential boundary', () => {
   test('denies empty restricted types and disjoint policies', () => {
     const context = callerContext();
     expect(applyCredentialPolicy(context, { files: ['read'] }, '192.0.2.4')).toBe(true);
-    if (!context.credential) throw new Error('TEST_CREDENTIAL_REQUIRED');
+    if (!context.credential) {
+      throw new Error('TEST_CREDENTIAL_REQUIRED');
+    }
     context.credential.allowedTypes = [];
     expect(applyCredentialPolicy(context, { uploads: ['write'] }, '192.0.2.4')).toBe(false);
     context.credential.allowedTypes = ['text/plain'];
@@ -77,7 +79,9 @@ describe('custom cookie mutation origins', () => {
   test('rejects missing, null and foreign origins', () => {
     for (const origin of ['', 'null', 'https://attacker.example']) {
       const headers = new Headers();
-      if (origin) headers.set('origin', origin);
+      if (origin) {
+        headers.set('origin', origin);
+      }
       expect(isTrustedMutation(headers, 'POST', ['https://fms.example/path'])).toBe(false);
     }
     expect(

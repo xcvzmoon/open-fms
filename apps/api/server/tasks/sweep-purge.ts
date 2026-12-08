@@ -22,13 +22,14 @@ export default defineTask({
         try {
           // oxlint-disable-next-line no-await-in-loop -- Complete each purge and close its adapter before starting another file.
           const session = await loadUploadSessionByFileId(file.id);
-          if (session?.multipartUploadId)
-            // oxlint-disable-next-line no-await-in-loop -- Complete each purge and close its adapter before starting another file.
+          if (session?.multipartUploadId) {
+            // oxlint-disable-next-line no-await-in-loop -- Abort the upload before purging its file.
             await storage.abortMultipartUpload({
               bucket: storage.quarantineBucket,
               key: file.objectKey,
               uploadId: session.multipartUploadId,
             });
+          }
           // oxlint-disable-next-line no-await-in-loop -- Complete each purge and close its adapter before starting another file.
           await purgeFile({
             fileId: file.id,

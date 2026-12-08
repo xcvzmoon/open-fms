@@ -1,10 +1,10 @@
-import { loadFileById, loadStorageBackend, type FileRecord } from '@open-fms/database';
+import { type FileRecord, loadFileById, loadStorageBackend } from '@open-fms/database';
 import { LifecycleError } from '@open-fms/lifecycle';
 import {
+  type S3StorageAdapter,
   closeBody,
   createStorageAdapter,
   isInvalidObjectRange,
-  type S3StorageAdapter,
 } from '@open-fms/storage';
 import { DownloadRangeError, validateDownloadRange } from './headers.ts';
 
@@ -90,7 +90,9 @@ export async function openDownload(
     };
   } catch (error) {
     storage.destroy();
-    if (error instanceof Error && isInvalidObjectRange(error)) throw new DownloadRangeError();
+    if (error instanceof Error && isInvalidObjectRange(error)) {
+      throw new DownloadRangeError();
+    }
     throw error;
   }
 }

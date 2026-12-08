@@ -17,19 +17,25 @@ describe('resolveAuthEnv', () => {
   });
 
   test('rejects a short secret with a stable code', () => {
-    expect(() => resolveAuthEnv({ ...validAuthEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(
-      /AUTH_ENV_INVALID: AUTH_ENV_SECRET_TOO_SHORT/,
-    );
+    expect(() =>
+      resolveAuthEnv({
+        ...validAuthEnv,
+        BETTER_AUTH_SECRET: 'short',
+      }),
+    ).toThrow(/AUTH_ENV_INVALID: AUTH_ENV_SECRET_TOO_SHORT/u);
   });
 
   test('rejects a missing url with a stable code', () => {
     expect(() => resolveAuthEnv({ BETTER_AUTH_SECRET: validAuthEnv.BETTER_AUTH_SECRET })).toThrow(
-      /AUTH_ENV_INVALID: AUTH_ENV_URL_REQUIRED/,
+      /AUTH_ENV_INVALID: AUTH_ENV_URL_REQUIRED/u,
     );
   });
 
   test('includes public app url in trusted origins', () => {
-    const env = resolveAuthEnv({ ...validAuthEnv, PUBLIC_APP_URL: 'https://app.example' });
+    const env = resolveAuthEnv({
+      ...validAuthEnv,
+      PUBLIC_APP_URL: 'https://app.example',
+    });
     expect(env.trustedOrigins).toEqual(['https://fms.example', 'https://app.example']);
   });
 });
@@ -47,14 +53,16 @@ describe('resolveMailerEnv', () => {
       SMTP_PORT: '1025',
     });
     expect(env.mode).toBe('smtp');
-    if (env.mode !== 'smtp') throw new Error('SMTP_EXPECTED');
+    if (env.mode !== 'smtp') {
+      throw new Error('SMTP_EXPECTED');
+    }
     expect(env.smtpHost).toBe('mailpit');
     expect(env.smtpPort).toBe(1025);
   });
 
   test('rejects an invalid mail mode with a stable code', () => {
     expect(() => resolveMailerEnv({ MAIL_MODE: 'sendgrid' })).toThrow(
-      /MAIL_ENV_INVALID: MAIL_ENV_MODE_INVALID/,
+      /MAIL_ENV_INVALID: MAIL_ENV_MODE_INVALID/u,
     );
   });
 });

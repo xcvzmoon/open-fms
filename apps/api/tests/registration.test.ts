@@ -20,6 +20,6 @@ describe('resolveAuthEnv pepper', () => {
         BETTER_AUTH_URL: 'https://fms.example',
         AUTH_TOKEN_PEPPER_VERSION: 'abc',
       }),
-    ).toThrow(/AUTH_TOKEN_PEPPER_VERSION_INVALID/);
+    ).toThrow(/AUTH_TOKEN_PEPPER_VERSION_INVALID/u);
   });
 });

@@ -14,7 +14,10 @@ import {
 import { ephemeralPort, stopServer } from './http-fixture.ts';
 
 const enabled = process.env.FMS_AUTH_BOUNDARY_INTEGRATION === '1';
-const issuedKeySchema = v.object({ keyId: v.string(), key: v.string() });
+const issuedKeySchema = v.object({
+  keyId: v.string(),
+  key: v.string(),
+});
 
 test.runIf(enabled)(
   'native permissions govern issuance, HTTP access, rotation, and revocation',
@@ -45,9 +48,13 @@ test.runIf(enabled)(
       close = closeDatabase;
       const email = 'operator@example.test';
       const password = 'dummy-long-permissions-password';
-      const bootstrap = createAuth(email, { notify: () => Promise.resolve() });
+      const bootstrap = createAuth(email, { notify: async () => {} });
       const created = await bootstrap.api.signUpEmail({
-        body: { email, password, name: 'Operator' },
+        body: {
+          email,
+          password,
+          name: 'Operator',
+        },
       });
       const userId = created.user.id;
       const callerId = randomUUID();
@@ -72,7 +79,10 @@ test.runIf(enabled)(
       }
       const read = await issue({ files: ['read'] });
       const write = await issue({ uploads: ['write'] });
-      const combined = await issue({ files: ['read'], uploads: ['write'] });
+      const combined = await issue({
+        files: ['read'],
+        uploads: ['write'],
+      });
       const [stored] =
         await sql`SELECT key, permissions FROM fms.auth_api_keys WHERE id = ${read.keyId}`;
       expect(stored?.key).not.toBe(read.key);
@@ -86,11 +96,22 @@ test.runIf(enabled)(
       expect((await auth.api.verifyApiKey({ body: { key: combined.key } })).valid).toBe(false);
       expect(
         await auth.api.verifyApiKey({
-          body: { key: rotated.key, permissions: { files: ['read'], uploads: ['write'] } },
+          body: {
+            key: rotated.key,
+            permissions: {
+              files: ['read'],
+              uploads: ['write'],
+            },
+          },
         }),
       ).toMatchObject({
         valid: true,
-        key: { permissions: { files: ['read'], uploads: ['write'] } },
+        key: {
+          permissions: {
+            files: ['read'],
+            uploads: ['write'],
+          },
+        },
       });
       await expect(handleRotateCredential(userId, otherCallerId, read.keyId)).rejects.toThrow(
         'CREDENTIAL_NOT_FOUND',
@@ -155,19 +176,28 @@ test.runIf(enabled)(
       while (true) {
         try {
           // oxlint-disable-next-line no-await-in-loop -- Probe the built server until its listener is ready.
-          if ((await fetch(`${origin}/healthz`, { signal: AbortSignal.timeout(500) })).ok) break;
+          if ((await fetch(`${origin}/healthz`, { signal: AbortSignal.timeout(500) })).ok) {
+            break;
+          }
         } catch {
-          if (child.exitCode !== null) throw new Error('PERMISSIONS_FIXTURE_START_FAILED');
+          if (child.exitCode !== null) {
+            throw new Error('PERMISSIONS_FIXTURE_START_FAILED');
+          }
         }
-        if (Date.now() >= deadline) throw new Error('PERMISSIONS_FIXTURE_START_TIMEOUT');
+        if (Date.now() >= deadline) {
+          throw new Error('PERMISSIONS_FIXTURE_START_TIMEOUT');
+        }
         // oxlint-disable-next-line no-await-in-loop -- Retry readiness only after a short delay.
         await delay(50);
       }
       const fileId = randomUUID();
-      function request(path: string, key: string, method = 'GET'): Promise<Response> {
+      async function request(path: string, key: string, method = 'GET'): Promise<Response> {
         const options = {
           method,
-          headers: { 'x-api-key': key, 'content-type': 'application/json' },
+          headers: {
+            'x-api-key': key,
+            'content-type': 'application/json',
+          },
           body: method === 'POST' ? '{}' : undefined,
           signal: AbortSignal.timeout(3000),
         };
@@ -247,7 +277,10 @@ test.runIf(enabled)(
 
       const signIn = await fetch(`${origin}/api/auth/sign-in/email`, {
         method: 'POST',
-        headers: { origin, 'content-type': 'application/json' },
+        headers: {
+          origin,
+          'content-type': 'application/json',
+        },
         body: JSON.stringify({ email, password }),
       });
       expect(signIn.status, serverErrors).toBe(200);
@@ -258,14 +291,34 @@ test.runIf(enabled)(
       async function adminIssue(body: string): Promise<Response> {
         return fetch(`${origin}/api/v1/callers/${callerId}/keys`, {
           method: 'POST',
-          headers: { cookie, origin, 'content-type': 'application/json' },
+          headers: {
+            cookie,
+            origin,
+            'content-type': 'application/json',
+          },
           body,
         });
       }
-      expect((await adminIssue(JSON.stringify({ ...policy, scopes: ['files:read'] }))).status).toBe(
-        400,
-      );
-      expect((await adminIssue(JSON.stringify({ ...policy, permissions: {} }))).status).toBe(400);
+      expect(
+        (
+          await adminIssue(
+            JSON.stringify({
+              ...policy,
+              scopes: ['files:read'],
+            }),
+          )
+        ).status,
+      ).toBe(400);
+      expect(
+        (
+          await adminIssue(
+            JSON.stringify({
+              ...policy,
+              permissions: {},
+            }),
+          )
+        ).status,
+      ).toBe(400);
       expect(
         (
           await adminIssue(
@@ -278,25 +331,46 @@ test.runIf(enabled)(
         ).status,
       ).toBe(400);
       expect(
-        (await adminIssue(JSON.stringify({ ...policy, permissions: { users: ['read'] } }))).status,
+        (
+          await adminIssue(
+            JSON.stringify({
+              ...policy,
+              permissions: { users: ['read'] },
+            }),
+          )
+        ).status,
       ).toBe(400);
       expect(
         (
           await adminIssue(
-            JSON.stringify({ ...policy, kind: 'restricted', permissions: { uploads: ['write'] } }),
+            JSON.stringify({
+              ...policy,
+              kind: 'restricted',
+              permissions: { uploads: ['write'] },
+            }),
           )
         ).status,
       ).toBe(400);
       const issuedResponse = await adminIssue(
-        JSON.stringify({ ...policy, permissions: { files: ['read'] } }),
+        JSON.stringify({
+          ...policy,
+          permissions: { files: ['read'] },
+        }),
       );
       expect(issuedResponse.status).toBe(200);
       const issued = v.parse(issuedKeySchema, await issuedResponse.json());
       expect((await request(`files/${fileId}`, issued.key)).status).toBe(404);
       const publicMutation = await fetch(`${origin}/api/auth/api-key/create`, {
         method: 'POST',
-        headers: { cookie, origin, 'content-type': 'application/json' },
-        body: JSON.stringify({ name: 'bypass', permissions: { uploads: ['write'] } }),
+        headers: {
+          cookie,
+          origin,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: 'bypass',
+          permissions: { uploads: ['write'] },
+        }),
       });
       expect(publicMutation.status).toBe(404);
       await handleRevokeCredential(userId, callerId, issued.keyId, { reason: 'test' });
@@ -322,13 +396,17 @@ test.runIf(enabled)(
         await sql`SELECT id FROM fms.audit_events WHERE action = 'credential.rotated' AND caller_id = ${callerId}`,
       ).toHaveLength(2);
     } finally {
-      if (child) await stopServer(child);
-      if (close) await close();
+      if (child) {
+        await stopServer(child);
+      }
+      if (close) {
+        await close();
+      }
       await sql.end({ timeout: 5 });
       await admin.unsafe(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);
       await admin.end({ timeout: 5 });
       vi.unstubAllEnvs();
     }
   },
-  30000,
+  30_000,
 );
