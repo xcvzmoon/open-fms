@@ -38,16 +38,6 @@ export function cidrAllows(address: string, cidrs: string[]): boolean {
   return block.check(address, family === 4 ? 'ipv4' : 'ipv6');
 }
 
-export function smallerLimit(caller: number | null, credential: number | null): number | null {
-  if (caller === null) {
-    return credential;
-  }
-  if (credential === null) {
-    return caller;
-  }
-  return Math.min(caller, credential);
-}
-
 export function applyCredentialPolicy(
   context: CallerContext,
   permissions: ApiKeyPermissions | null,
@@ -64,7 +54,6 @@ export function applyCredentialPolicy(
     caller.maxFileSizeBytes,
     credential.maxFileSizeBytes ?? caller.maxFileSizeBytes,
   );
-  caller.rateLimitPerSec = smallerLimit(caller.rateLimitPerSec, credential.rateLimitPerSec);
   const restrictedTypes = credential.kind === 'restricted' || credential.allowedTypes.length > 0;
   if (restrictedTypes) {
     const allowed: string[] = [];

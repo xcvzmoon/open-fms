@@ -5,7 +5,6 @@ import {
   cidrAllows,
   isTrustedMutation,
   requiredPermissions,
-  smallerLimit,
 } from '../server/auth/policy.ts';
 
 function callerContext(): CallerContext {
@@ -33,12 +32,12 @@ function callerContext(): CallerContext {
 }
 
 describe('resource credential boundary', () => {
-  test('narrows size, types and rate without expanding caller policy', () => {
+  test('narrows size and types while preserving the caller rate limit', () => {
     const context = callerContext();
     expect(applyCredentialPolicy(context, { uploads: ['write'] }, '192.0.2.4')).toBe(true);
     expect(context.caller.maxFileSizeBytes).toBe(50);
     expect(context.caller.allowedContentTypes).toEqual(['image/png']);
-    expect(context.caller.rateLimitPerSec).toBe(4);
+    expect(context.caller.rateLimitPerSec).toBe(10);
   });
   test('denies empty restricted types and disjoint policies', () => {
     const context = callerContext();
@@ -69,9 +68,6 @@ describe('resource credential boundary', () => {
     expect(requiredPermissions('/api/v1/uploads/abc', 'HEAD')).toEqual({ files: ['read'] });
     expect(requiredPermissions('/api/v1/signup', 'POST')).toBeNull();
     expect(requiredPermissions('/api/v1/uploads-other', 'POST')).toBeNull();
-    expect(smallerLimit(null, 3)).toBe(3);
-    expect(smallerLimit(2, null)).toBe(2);
-    expect(smallerLimit(2, 8)).toBe(2);
   });
 });
 
