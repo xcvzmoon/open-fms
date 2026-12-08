@@ -14,7 +14,7 @@ export default defineConfig({
     meta: {
       title: 'Open FMS API',
       description: 'File management API for S3-compatible storage',
-      version: '0.0.6',
+      version: '0.0.7',
     },
     ui: {
       scalar: {
