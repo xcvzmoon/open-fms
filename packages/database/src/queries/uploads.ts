@@ -14,6 +14,7 @@ export async function loadUploadSessionByFileId(
     .from(uploadSessions)
     .where(eq(uploadSessions.fileId, fileId))
     .limit(1);
+
   return session ?? null;
 }
 export async function attachMultipartUploadId(input: {
@@ -37,7 +38,10 @@ export async function attachMultipartUploadId(input: {
       ),
     )
     .returning({ id: uploadSessions.id });
-  if (!session) throw new Error('UPLOAD_SESSION_INVALID');
+
+  if (!session) {
+    throw new Error('UPLOAD_SESSION_INVALID');
+  }
 }
 export async function recordUploadPart(input: {
   uploadSessionId: string;
@@ -57,8 +61,9 @@ export async function recordUploadPart(input: {
       session.status !== 'uploading' ||
       session.expiresAt <= new Date() ||
       session.declaredSizeBytes === null
-    )
+    ) {
       throw new Error('UPLOAD_SESSION_INVALID');
+    }
     const [previous] = await tx
       .select()
       .from(uploadParts)
@@ -70,8 +75,9 @@ export async function recordUploadPart(input: {
       );
     const receivedSizeBytes =
       session.receivedSizeBytes - (previous?.sizeBytes ?? 0) + input.sizeBytes;
-    if (!Number.isSafeInteger(receivedSizeBytes) || receivedSizeBytes > session.declaredSizeBytes)
+    if (!Number.isSafeInteger(receivedSizeBytes) || receivedSizeBytes > session.declaredSizeBytes) {
       throw new Error('UPLOAD_SIZE_MISMATCH');
+    }
     await tx
       .insert(uploadParts)
       .values(input)
@@ -123,5 +129,8 @@ export async function markUploadSessionStatus(input: {
       ),
     )
     .returning({ id: uploadSessions.id });
-  if (!session) throw new Error('UPLOAD_SESSION_INVALID');
+
+  if (!session) {
+    throw new Error('UPLOAD_SESSION_INVALID');
+  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { defaultArchiveBombPolicy, checkArchiveBomb, checkStructure } from '../src/checks.ts';
+import { checkArchiveBomb, checkStructure, defaultArchiveBombPolicy } from '../src/checks.ts';
 
 describe('scan check edge cases', () => {
   test('rejects empty zip-like payloads that exceed entry policy', async () => {

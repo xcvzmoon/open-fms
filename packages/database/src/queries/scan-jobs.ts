@@ -1,4 +1,5 @@
-import { and, eq, gt, inArray, isNull, lte, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import * as v from 'valibot';
 import { db } from '../client.ts';
@@ -34,22 +35,22 @@ export type ScanJobFileContext = {
 
 /**
  * Claims one ready scan job with `FOR UPDATE SKIP LOCKED`.
+ * @param workerId Worker that owns the lease.
+ * @param leaseMs Lease duration in milliseconds.
+ * @returns The claimed job, or null if no job was claimed.
  */
 export async function claimNextScanJob(
   workerId: string,
   leaseMs = 300_000,
 ): Promise<ClaimedScanJob | null> {
-  const now = new Date();
-  const leaseExpiresAt = new Date(now.getTime() + leaseMs);
-
   return db.transaction(async (tx) => {
     const claimed = await tx.execute(sql`
       SELECT id, file_id, attempt_count, max_attempts
       FROM fms.scan_jobs
       WHERE status = 'pending'
-        AND available_at <= ${now.toISOString()}
+        AND available_at <= statement_timestamp()
         AND attempt_count < max_attempts
-      ORDER BY priority DESC, available_at ASC, created_at ASC
+      ORDER BY priority DESC NULLS LAST, available_at ASC, created_at ASC
       LIMIT 1
       FOR UPDATE SKIP LOCKED
     `);
@@ -67,11 +68,11 @@ export async function claimNextScanJob(
         status: 'claimed',
         leaseToken,
         attemptCount: sql`${scanJobs.attemptCount} + 1`,
-        claimedAt: now,
+        claimedAt: sql`clock_timestamp()`,
         claimedBy: workerId,
-        leaseExpiresAt,
+        leaseExpiresAt: sql`clock_timestamp() + ${leaseMs} * interval '1 millisecond'`,
         rowVersion: sql`${scanJobs.rowVersion} + 1`,
-        updatedAt: now,
+        updatedAt: sql`clock_timestamp()`,
       })
       .where(and(eq(scanJobs.id, row.id), eq(scanJobs.status, 'pending')))
       .returning({ id: scanJobs.id });
@@ -90,7 +91,7 @@ export async function claimNextScanJob(
   });
 }
 
-function ownedLease(jobId: string, leaseToken: string) {
+function ownedLease(jobId: string, leaseToken: string): SQL | undefined {
   return and(
     eq(scanJobs.id, jobId),
     eq(scanJobs.leaseToken, leaseToken),
@@ -102,9 +103,13 @@ function ownedLease(jobId: string, leaseToken: string) {
 export async function markScanJobRunning(jobId: string, leaseToken: string): Promise<boolean> {
   const rows = await db
     .update(scanJobs)
-    .set({ status: 'running', startedAt: new Date() })
+    .set({
+      status: 'running',
+      startedAt: new Date(),
+    })
     .where(and(ownedLease(jobId, leaseToken), eq(scanJobs.status, 'claimed')))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -115,9 +120,10 @@ export async function heartbeatScanJob(
 ): Promise<boolean> {
   const rows = await db
     .update(scanJobs)
-    .set({ leaseExpiresAt: new Date(Date.now() + leaseMs) })
+    .set({ leaseExpiresAt: sql`clock_timestamp() + ${leaseMs} * interval '1 millisecond'` })
     .where(ownedLease(jobId, leaseToken))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -133,6 +139,7 @@ export async function completeScanJob(jobId: string, leaseToken: string): Promis
     })
     .where(and(ownedLease(jobId, leaseToken), eq(scanJobs.status, 'running')))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -142,7 +149,6 @@ export async function failScanJob(input: {
   reason: string;
   retry: boolean;
 }): Promise<boolean> {
-  const now = new Date();
   const rows = await db
     .update(scanJobs)
     .set({
@@ -150,37 +156,63 @@ export async function failScanJob(input: {
         ? sql`CASE WHEN ${scanJobs.attemptCount} < ${scanJobs.maxAttempts} THEN 'pending' ELSE 'failed' END`
         : 'failed',
       lastError: sql`CASE WHEN ${scanJobs.attemptCount} >= ${scanJobs.maxAttempts} THEN 'SCAN_ATTEMPTS_EXHAUSTED' ELSE ${input.reason} END`,
-      availableAt: new Date(now.getTime() + 60_000),
+      availableAt: sql`clock_timestamp() + interval '1 minute'`,
       finishedAt: input.retry
-        ? sql`CASE WHEN ${scanJobs.attemptCount} >= ${scanJobs.maxAttempts} THEN ${now.toISOString()}::timestamptz ELSE NULL END`
-        : now,
+        ? sql`CASE WHEN ${scanJobs.attemptCount} >= ${scanJobs.maxAttempts} THEN clock_timestamp()::timestamptz ELSE NULL END`
+        : sql`clock_timestamp()`,
       claimedAt: null,
       claimedBy: null,
       leaseToken: null,
       leaseExpiresAt: null,
-      updatedAt: now,
+      updatedAt: sql`clock_timestamp()`,
     })
     .where(ownedLease(input.jobId, input.leaseToken))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
-export async function reclaimExpiredScanLeases(now = new Date()): Promise<number> {
+export async function releaseScanJob(jobId: string, leaseToken: string): Promise<boolean> {
   const rows = await db
     .update(scanJobs)
     .set({
-      status: sql`CASE WHEN ${scanJobs.attemptCount} >= ${scanJobs.maxAttempts} THEN 'failed' ELSE 'pending' END`,
-      lastError: sql`CASE WHEN ${scanJobs.attemptCount} >= ${scanJobs.maxAttempts} THEN 'SCAN_ATTEMPTS_EXHAUSTED' ELSE 'SCAN_LEASE_EXPIRED' END`,
-      finishedAt: sql`CASE WHEN ${scanJobs.attemptCount} >= ${scanJobs.maxAttempts} THEN ${now.toISOString()}::timestamptz ELSE NULL END`,
-      claimedAt: null,
+      status: 'pending',
+      attemptCount: sql`${scanJobs.attemptCount} - 1`,
       claimedBy: null,
+      claimedAt: null,
+      startedAt: null,
       leaseToken: null,
       leaseExpiresAt: null,
-      updatedAt: now,
+      updatedAt: sql`clock_timestamp()`,
     })
-    .where(and(inArray(scanJobs.status, ['claimed', 'running']), lte(scanJobs.leaseExpiresAt, now)))
+    .where(ownedLease(jobId, leaseToken))
     .returning({ id: scanJobs.id });
-  return rows.length;
+
+  return rows.length === 1;
+}
+
+export async function reclaimExpiredScanLeases(): Promise<number> {
+  const [row] = await db.execute(sql`
+    WITH expired AS (
+      SELECT id FROM fms.scan_jobs
+      WHERE status IN ('claimed', 'running') AND lease_expires_at <= statement_timestamp()
+      ORDER BY lease_expires_at, id
+      LIMIT 100
+      FOR UPDATE SKIP LOCKED
+    ), reclaimed AS (
+      UPDATE fms.scan_jobs AS job
+      SET status = CASE WHEN attempt_count >= max_attempts THEN 'failed' ELSE 'pending' END,
+          last_error = CASE WHEN attempt_count >= max_attempts THEN 'SCAN_ATTEMPTS_EXHAUSTED' ELSE 'SCAN_LEASE_EXPIRED' END,
+          finished_at = CASE WHEN attempt_count >= max_attempts THEN clock_timestamp() END,
+          claimed_at = NULL, claimed_by = NULL, lease_token = NULL, lease_expires_at = NULL,
+          updated_at = clock_timestamp()
+      FROM expired WHERE expired.id = job.id
+      RETURNING job.id
+    )
+    SELECT count(*)::integer AS count FROM reclaimed
+  `);
+
+  return v.parse(v.number(), row?.count);
 }
 
 export async function loadScanCallerPolicy(callerId: string): Promise<{
@@ -195,5 +227,6 @@ export async function loadScanCallerPolicy(callerId: string): Promise<{
     .from(callers)
     .where(and(eq(callers.id, callerId), eq(callers.status, 'active'), isNull(callers.deletedAt)))
     .limit(1);
+
   return caller ?? null;
 }

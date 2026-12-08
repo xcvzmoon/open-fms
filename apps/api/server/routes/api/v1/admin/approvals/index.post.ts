@@ -17,6 +17,7 @@ export default defineHandler(async (event) => {
   if (!parsed.success) {
     throw new HTTPError('APPROVAL_INPUT_INVALID', { status: 400 });
   }
+
   try {
     return await handleAdminApproval(user.id, parsed.output);
   } catch (error) {

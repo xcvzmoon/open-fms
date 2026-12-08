@@ -6,12 +6,14 @@ import { hashUploadBody, readPartBody, withUploadCapacity } from '../server/uplo
 function bytes(...chunks: number[][]): ReadableStream<Uint8Array> {
   return new ReadableStream({
     start(controller) {
-      for (const chunk of chunks) controller.enqueue(Uint8Array.from(chunk));
+      for (const chunk of chunks) {
+        controller.enqueue(Uint8Array.from(chunk));
+      }
       controller.close();
     },
   });
 }
-function drain(body: Readable): Promise<void> {
+async function drain(body: Readable): Promise<void> {
   const completion = finished(body, { cleanup: true });
   body.resume();
   return completion;
@@ -48,15 +50,19 @@ describe('bounded upload bodies', () => {
     const pending = new Promise<void>((resolve) => {
       release = resolve;
     });
-    const active = [1, 2, 3, 4].map((index) => withUploadCapacity(String(index), () => pending));
-    await expect(withUploadCapacity('other', () => Promise.resolve())).rejects.toThrow(
+    const active = [1, 2, 3, 4].map(async (index) =>
+      withUploadCapacity(String(index), async () => pending),
+    );
+    await expect(withUploadCapacity('other', async () => {})).rejects.toThrow(
       'UPLOAD_CAPACITY_EXCEEDED',
     );
     release?.();
     await Promise.all(active);
     await expect(
-      withUploadCapacity('other', () => Promise.reject(new Error('failed'))),
+      withUploadCapacity('other', async () => {
+        throw new Error('failed');
+      }),
     ).rejects.toThrow('failed');
-    await withUploadCapacity('other', () => Promise.resolve());
+    await withUploadCapacity('other', async () => {});
   });
 });

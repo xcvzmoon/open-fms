@@ -14,8 +14,11 @@ const {
   createUploadSchema,
 } = await import('../server/uploads/service.ts');
 const assertUploadPolicy: typeof policyFunction = uploadPolicy;
-if (previousDatabaseUrl === undefined) delete process.env.DB_URL;
-else process.env.DB_URL = previousDatabaseUrl;
+if (previousDatabaseUrl === undefined) {
+  delete process.env.DB_URL;
+} else {
+  process.env.DB_URL = previousDatabaseUrl;
+}
 
 const caller: CallerContext = {
   caller: {
@@ -48,16 +51,33 @@ describe('upload admission', () => {
     };
     for (const input of [
       base,
-      { ...base, mode: 'proxy_single' },
-      { ...base, declaredSizeBytes: 1 },
-      { ...base, declaredSizeBytes: 1, mode: 'direct' },
-      { ...base, declaredSizeBytes: null, mode: 'proxy_single' },
+      {
+        ...base,
+        mode: 'proxy_single',
+      },
+      {
+        ...base,
+        declaredSizeBytes: 1,
+      },
+      {
+        ...base,
+        declaredSizeBytes: 1,
+        mode: 'direct',
+      },
+      {
+        ...base,
+        declaredSizeBytes: null,
+        mode: 'proxy_single',
+      },
     ]) {
       expect(v.safeParse(createUploadSchema, input).success).toBe(false);
     }
     expect(
-      v.safeParse(createUploadSchema, { ...base, declaredSizeBytes: 0, mode: 'proxy_single' })
-        .success,
+      v.safeParse(createUploadSchema, {
+        ...base,
+        declaredSizeBytes: 0,
+        mode: 'proxy_single',
+      }).success,
     ).toBe(true);
   });
   test('rejects sealed, expired, and wrong-mode sessions before reading bytes', () => {
@@ -72,14 +92,20 @@ describe('upload admission', () => {
     expect(() => {
       assertUploadOpen(
         { status: 'uploading' },
-        { ...session, status: 'completed' },
+        {
+          ...session,
+          status: 'completed',
+        },
         'proxy_single',
       );
     }).toThrow('UPLOAD_SESSION_INVALID');
     expect(() => {
       assertUploadOpen(
         { status: 'uploading' },
-        { ...session, expiresAt: new Date(0) },
+        {
+          ...session,
+          expiresAt: new Date(0),
+        },
         'proxy_single',
       );
     }).toThrow('UPLOAD_SESSION_INVALID');
@@ -95,7 +121,7 @@ describe('upload admission', () => {
   );
   test('accepts the full part range', () => {
     expect(parsePartNumber('1')).toBe(1);
-    expect(parsePartNumber('10000')).toBe(10000);
+    expect(parsePartNumber('10000')).toBe(10_000);
   });
   test.each([null, -1, 0.5, Number.MAX_SAFE_INTEGER + 1])(
     'requires an exact declared size %s',
@@ -119,7 +145,10 @@ describe('upload admission', () => {
   test('rejects length and MIME spoofing before storage', () => {
     expect(() => {
       assertUploadHeaders(
-        new Headers({ 'content-length': '2', 'content-type': 'text/plain' }),
+        new Headers({
+          'content-length': '2',
+          'content-type': 'text/plain',
+        }),
         3,
         'text/plain',
       );

@@ -13,7 +13,10 @@ defineRouteMeta({
             schema: {
               type: 'object',
               properties: {
-                status: { type: 'string', enum: ['ok'] },
+                status: {
+                  type: 'string',
+                  enum: ['ok'],
+                },
                 uptimeSeconds: { type: 'number' },
               },
               required: ['status', 'uptimeSeconds'],

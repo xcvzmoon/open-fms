@@ -14,9 +14,12 @@ describe('resolveMailerEnv', () => {
     expect(() => resolveMailerEnv({ NODE_ENV: 'production' })).toThrow(
       'MAIL_ENV_PRODUCTION_MODE_REQUIRED',
     );
-    expect(() => resolveMailerEnv({ NODE_ENV: 'production', MAIL_MODE: 'mock' })).toThrow(
-      'MAIL_ENV_PRODUCTION_MODE_REQUIRED',
-    );
+    expect(() =>
+      resolveMailerEnv({
+        NODE_ENV: 'production',
+        MAIL_MODE: 'mock',
+      }),
+    ).toThrow('MAIL_ENV_PRODUCTION_MODE_REQUIRED');
   });
 
   test('resolves explicit SMTP configuration', () => {
@@ -51,15 +54,24 @@ describe('resolveMailerEnv', () => {
   );
 
   test('requires production sender and SMTP endpoint', () => {
-    expect(() => resolveMailerEnv({ ...smtp, MAIL_FROM: undefined })).toThrow(
-      'MAIL_ENV_FROM_INVALID',
-    );
-    expect(() => resolveMailerEnv({ ...smtp, SMTP_HOST: undefined })).toThrow(
-      'MAIL_ENV_HOST_INVALID',
-    );
-    expect(() => resolveMailerEnv({ ...smtp, SMTP_PORT: undefined })).toThrow(
-      'MAIL_ENV_PORT_INVALID',
-    );
+    expect(() =>
+      resolveMailerEnv({
+        ...smtp,
+        MAIL_FROM: undefined,
+      }),
+    ).toThrow('MAIL_ENV_FROM_INVALID');
+    expect(() =>
+      resolveMailerEnv({
+        ...smtp,
+        SMTP_HOST: undefined,
+      }),
+    ).toThrow('MAIL_ENV_HOST_INVALID');
+    expect(() =>
+      resolveMailerEnv({
+        ...smtp,
+        SMTP_PORT: undefined,
+      }),
+    ).toThrow('MAIL_ENV_PORT_INVALID');
   });
 
   test('keeps development mock delivery available', () => {

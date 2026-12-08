@@ -14,7 +14,10 @@ import { ephemeralPort, stopServer } from './http-fixture.ts';
 
 const enabled = process.env.FMS_HTTP_INTEGRATION === '1';
 
-const createdSchema = v.object({ fileId: v.string(), objectKey: v.string() });
+const createdSchema = v.object({
+  fileId: v.string(),
+  objectKey: v.string(),
+});
 
 test.runIf(enabled)(
   'built HTTP boundary isolates tenants, rejects closed uploads, and seals streamed bytes once',
@@ -35,8 +38,14 @@ test.runIf(enabled)(
     const databaseName = `http_boundary_${randomUUID().replaceAll('-', '')}`;
     const target = new URL(configuredUrl);
     target.pathname = `/${databaseName}`;
-    const admin = postgres(configuredUrl.toString(), { max: 1, connect_timeout: 2 });
-    const sql = postgres(target.toString(), { max: 1, connect_timeout: 2 });
+    const admin = postgres(configuredUrl.toString(), {
+      max: 1,
+      connect_timeout: 2,
+    });
+    const sql = postgres(target.toString(), {
+      max: 1,
+      connect_timeout: 2,
+    });
     const backendId = randomUUID();
     const config = {
       id: backendId,
@@ -50,10 +59,14 @@ test.runIf(enabled)(
       credentialRef: 'env:http-fixture',
       forcePathStyle: true,
     } as const;
-    const credentials = { accessKeyId: 'rustfsadmin', secretAccessKey: 'rustfsadmin' };
+    const credentials = {
+      accessKeyId: 'rustfsadmin',
+      secretAccessKey: 'rustfsadmin',
+    };
     const storage = createStorageAdapter({ config, credentials });
     const keys: string[] = [];
     let child: ChildProcess | undefined;
+
     try {
       await admin.unsafe(`CREATE DATABASE "${databaseName}"`);
       const migrations = new URL('../../../packages/database/migrations/', import.meta.url);
@@ -71,7 +84,10 @@ test.runIf(enabled)(
       await ensureTestBuckets({ config, credentials });
       await sql`INSERT INTO fms.storage_backends (id, name, kind, endpoint, region, quarantine_bucket, clean_bucket, credential_ref)
         VALUES (${backendId}, ${databaseName}, 'rustfs', ${storageEndpoint}, 'us-east-1', ${config.quarantineBucket}, ${config.cleanBucket}, 'env:http-fixture')`;
-      async function seedCaller(): Promise<{ id: string; key: string }> {
+      async function seedCaller(): Promise<{
+        id: string;
+        key: string;
+      }> {
         const id = randomUUID();
         const userId = randomUUID();
         const keyId = randomUUID();
@@ -81,7 +97,10 @@ test.runIf(enabled)(
         await sql`INSERT INTO fms.callers (id, owner_user_id, name, owner_email, owner_verified_at, created_by)
           VALUES (${id}, ${userId}, ${id}, ${email}, now(), ${userId})`;
         await sql`INSERT INTO fms.auth_api_keys (id, reference_id, key, rate_limit_enabled, permissions, expires_at)
-          VALUES (${keyId}, ${userId}, ${await defaultKeyHasher(key)}, false, ${JSON.stringify({ uploads: ['write'], files: ['read'] })}, now() + interval '1 hour')`;
+          VALUES (${keyId}, ${userId}, ${await defaultKeyHasher(key)}, false, ${JSON.stringify({
+            uploads: ['write'],
+            files: ['read'],
+          })}, now() + interval '1 hour')`;
         await sql`INSERT INTO fms.caller_credentials (id, caller_id, label, key_prefix, key_id, expires_at, created_by)
           VALUES (${randomUUID()}, ${id}, 'HTTP fixture', 'http_fixture_', ${keyId}, now() + interval '1 hour', ${userId})`;
         return { id, key };
@@ -123,16 +142,19 @@ test.runIf(enabled)(
       while (true) {
         try {
           // oxlint-disable-next-line no-await-in-loop -- Wait for server readiness before retrying the probe.
-          if ((await fetch(`${origin}/healthz`, { signal: AbortSignal.timeout(500) })).ok) break;
+          if ((await fetch(`${origin}/healthz`, { signal: AbortSignal.timeout(500) })).ok) {
+            break;
+          }
         } catch {
           /* The child has not bound its listener yet. */
         }
-        if (Date.now() >= deadline || child.exitCode !== null)
+        if (Date.now() >= deadline || child.exitCode !== null) {
           throw new Error(`HTTP_FIXTURE_START_FAILED: ${logs}`);
+        }
         // oxlint-disable-next-line no-await-in-loop -- Wait for server readiness before retrying the probe.
         await delay(50);
       }
-      function request(
+      async function request(
         path: string,
         key = owner.key,
         method = 'GET',
@@ -140,7 +162,10 @@ test.runIf(enabled)(
       ): Promise<Response> {
         const options = {
           method,
-          headers: { 'x-api-key': key, 'content-type': 'application/octet-stream' },
+          headers: {
+            'x-api-key': key,
+            'content-type': 'application/octet-stream',
+          },
           body,
           signal: AbortSignal.timeout(3000),
         };
@@ -152,7 +177,10 @@ test.runIf(enabled)(
       ): Promise<v.InferOutput<typeof createdSchema>> {
         const response = await fetch(`${origin}/api/v1/uploads`, {
           method: 'POST',
-          headers: { 'x-api-key': owner.key, 'content-type': 'application/json' },
+          headers: {
+            'x-api-key': owner.key,
+            'content-type': 'application/json',
+          },
           body: JSON.stringify({
             storageBackendId: backendId,
             originalFilename: 'fixture.bin',
@@ -194,10 +222,16 @@ test.runIf(enabled)(
         (
           await sql`SELECT bytes_reserved::int, bytes_used::int FROM fms.caller_usage WHERE caller_id = ${owner.id}`
         )[0],
-      ).toMatchObject({ bytes_reserved: 3, bytes_used: 0 });
+      ).toMatchObject({
+        bytes_reserved: 3,
+        bytes_used: 0,
+      });
       const streamRequest = {
         method: 'PUT',
-        headers: { 'x-api-key': owner.key, 'content-type': 'application/octet-stream' },
+        headers: {
+          'x-api-key': owner.key,
+          'content-type': 'application/octet-stream',
+        },
         body: new Blob(['a', 'bc']).stream(),
         duplex: 'half',
         signal: AbortSignal.timeout(5000),
@@ -211,14 +245,20 @@ test.runIf(enabled)(
         sizeBytes: 3,
         checksumSha256: createHash('sha256').update('abc').digest('base64url'),
       });
-      const location = { bucket: config.quarantineBucket, key: single.objectKey };
+      const location = {
+        bucket: config.quarantineBucket,
+        key: single.objectKey,
+      };
       const before = await storage.headObject(location);
       expect(await new Response((await storage.getObject(location)).body).text()).toBe('abc');
       expect(
         (
           await sql`SELECT bytes_reserved::int, bytes_used::int FROM fms.caller_usage WHERE caller_id = ${owner.id}`
         )[0],
-      ).toMatchObject({ bytes_reserved: 0, bytes_used: 3 });
+      ).toMatchObject({
+        bytes_reserved: 0,
+        bytes_used: 3,
+      });
       expect(
         (await sql`SELECT status FROM fms.files WHERE id = ${single.fileId}`)[0],
       ).toMatchObject({ status: 'quarantined' });
@@ -241,7 +281,10 @@ test.runIf(enabled)(
         (
           await sql`SELECT received_size_bytes::int, multipart_upload_id FROM fms.upload_sessions WHERE file_id = ${multipart.fileId}`
         )[0],
-      ).toMatchObject({ received_size_bytes: 0, multipart_upload_id: null });
+      ).toMatchObject({
+        received_size_bytes: 0,
+        multipart_upload_id: null,
+      });
       await sql`UPDATE fms.upload_sessions SET expires_at = now() - interval '1 second' WHERE file_id = ${multipart.fileId}`;
       expect(
         (await request(`uploads/${multipart.fileId}/parts/1`, owner.key, 'PUT', 'abc')).status,
@@ -267,10 +310,18 @@ test.runIf(enabled)(
       ).toBe(403);
       expect((await storage.headObject(location)).etag).toBe(before.etag);
     } finally {
-      if (child) await stopServer(child);
+      if (child) {
+        await stopServer(child);
+      }
+
       try {
         await Promise.all(
-          keys.map((key) => storage.deleteObject({ bucket: config.quarantineBucket, key })),
+          keys.map(async (key) =>
+            storage.deleteObject({
+              bucket: config.quarantineBucket,
+              key,
+            }),
+          ),
         );
       } finally {
         storage.destroy();
@@ -280,5 +331,5 @@ test.runIf(enabled)(
       }
     }
   },
-  55000,
+  55_000,
 );

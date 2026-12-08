@@ -20,7 +20,7 @@ describe('auth fixture database admission', () => {
     'postgres://fixture@127.0.0.1/open-fms?host=db.example',
     'postgres://fixture@127.0.0.1/open-fms#other',
   ])('rejects unsafe configuration with a credential-free error', (value) => {
-    expect(() => parseAuthFixtureDatabaseUrl(value)).toThrow(/^AUTH_TEST_DATABASE_REQUIRED$/);
+    expect(() => parseAuthFixtureDatabaseUrl(value)).toThrow(/^AUTH_TEST_DATABASE_REQUIRED$/u);
   });
   test('loads the shipped migration pipeline in order', () => {
     const sql = authFixtureMigrationSql();

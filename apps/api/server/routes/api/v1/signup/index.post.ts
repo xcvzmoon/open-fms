@@ -25,9 +25,12 @@ export default defineHandler(async (event) => {
   if (!parsed.success) {
     throw new HTTPError('SIGNUP_INPUT_INVALID', { status: 400 });
   }
+
   try {
     const user = event.context.user;
-    if (!user) throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+    if (!user) {
+      throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+    }
     return await handleSelfSignup(parsed.output.name, user.id, user.email);
   } catch (error) {
     const failure =

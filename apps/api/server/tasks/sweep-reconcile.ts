@@ -1,8 +1,9 @@
+import type { S3StorageAdapter, StorageCredentials } from '@open-fms/storage';
 import { type ReconcileResult, reconcileFileObjects } from '@open-fms/database';
-import { createStorageAdapter, isObjectNotFound, type S3StorageAdapter } from '@open-fms/storage';
+import { createStorageAdapter, isObjectNotFound } from '@open-fms/storage';
 import { defineTask } from 'nitro/task';
 
-function resolveCredentials() {
+function resolveCredentials(): StorageCredentials | null {
   const accessKeyId = process.env.STORAGE_ACCESS_KEY_ID;
   const secretAccessKey = process.env.STORAGE_SECRET_ACCESS_KEY;
   if (!accessKeyId || !secretAccessKey) {
@@ -36,24 +37,23 @@ export default defineTask({
       };
     }
 
-    const result = await reconcileFileObjects((backend): Promise<S3StorageAdapter> => {
-      return Promise.resolve(
-        createStorageAdapter({
-          config: {
-            id: backend.id,
-            name: backend.name,
-            kind: backend.kind,
-            endpoint: backend.endpoint,
-            region: backend.region,
-            quarantineBucket: backend.quarantineBucket,
-            cleanBucket: backend.cleanBucket,
-            forensicBucket: backend.forensicBucket,
-            credentialRef: backend.credentialRef,
-            forcePathStyle: backend.kind !== 's3',
-          },
-          credentials,
-        }),
-      );
+    // oxlint-disable-next-line typescript/require-await -- The reconcile factory returns adapters asynchronously.
+    const result = await reconcileFileObjects(async (backend): Promise<S3StorageAdapter> => {
+      return createStorageAdapter({
+        config: {
+          id: backend.id,
+          name: backend.name,
+          kind: backend.kind,
+          endpoint: backend.endpoint,
+          region: backend.region,
+          quarantineBucket: backend.quarantineBucket,
+          cleanBucket: backend.cleanBucket,
+          forensicBucket: backend.forensicBucket,
+          credentialRef: backend.credentialRef,
+          forcePathStyle: backend.kind !== 's3',
+        },
+        credentials,
+      });
     }, isObjectNotFound);
 
     return { result };

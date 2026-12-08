@@ -24,9 +24,12 @@ export default defineHandler(async (event) => {
   if (!parsed.success) {
     throw new HTTPError('SETUP_CODE_INPUT_INVALID', { status: 400 });
   }
+
   try {
     const user = event.context.user;
-    if (!user) throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+    if (!user) {
+      throw new HTTPError('AUTH_REQUIRED', { status: 401 });
+    }
     return await handleRedeemSetupCode(parsed.output.code, user.id);
   } catch (error) {
     const failure =

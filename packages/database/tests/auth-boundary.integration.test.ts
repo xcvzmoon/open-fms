@@ -17,6 +17,7 @@ test.runIf(enabled)(
     target.pathname = `/${databaseName}`;
     let fixture: ReturnType<typeof postgres> | undefined;
     let close: (() => Promise<void>) | undefined;
+
     try {
       await admin.unsafe(`CREATE DATABASE "${databaseName}"`);
       fixture = postgres(target.toString(), { max: 1 });
@@ -32,9 +33,10 @@ test.runIf(enabled)(
       close = closeDatabase;
       let verificationUrl = '';
       const mail = {
-        notify(event: MailEvent): Promise<void> {
-          if (event.type === 'auth.verify') verificationUrl = event.verifyUrl;
-          return Promise.resolve();
+        async notify(event: MailEvent): Promise<void> {
+          if (event.type === 'auth.verify') {
+            verificationUrl = event.verifyUrl;
+          }
         },
       };
       const publicAuth = createAuth(undefined, mail);
@@ -42,17 +44,29 @@ test.runIf(enabled)(
       const bootstrapAuth = createAuth(email, mail);
       const headers = new Headers({ origin: 'https://auth.example.test' });
       await publicAuth.api.signUpEmail({
-        body: { email, name: 'Operator', password: 'dummy-long-password' },
+        body: {
+          email,
+          name: 'Operator',
+          password: 'dummy-long-password',
+        },
         headers,
       });
       await bootstrapAuth.api.signUpEmail({
-        body: { email: 'foreign@example.test', name: 'Foreign', password: 'dummy-long-password' },
+        body: {
+          email: 'foreign@example.test',
+          name: 'Foreign',
+          password: 'dummy-long-password',
+        },
         headers,
       });
       const empty = await fixture`SELECT id FROM fms.auth_users`;
       expect(empty).toHaveLength(0);
       const created = await bootstrapAuth.api.signUpEmail({
-        body: { email, name: 'Operator', password: 'dummy-long-password' },
+        body: {
+          email,
+          name: 'Operator',
+          password: 'dummy-long-password',
+        },
         headers,
       });
       expect(created.user.emailVerified).toBe(false);
@@ -67,7 +81,10 @@ test.runIf(enabled)(
       const promoted =
         await fixture`SELECT kind, status FROM fms.callers WHERE owner_user_id = ${created.user.id}`;
       expect(promoted).toHaveLength(1);
-      expect(promoted[0]).toMatchObject({ kind: 'admin', status: 'active' });
+      expect(promoted[0]).toMatchObject({
+        kind: 'admin',
+        status: 'active',
+      });
       await publicAuth.api.signUpEmail({
         body: {
           email: 'still-denied@example.test',
@@ -79,7 +96,7 @@ test.runIf(enabled)(
       const unauthorized =
         await fixture`SELECT id FROM fms.auth_users WHERE email IN ('foreign@example.test', 'still-denied@example.test')`;
       expect(unauthorized).toHaveLength(0);
-      function signIn(peer: string, claimed: string): Promise<Response> {
+      async function signIn(peer: string, claimed: string): Promise<Response> {
         return publicAuth.handler(
           createAuthRequest(
             new Request('https://auth.example.test/api/auth/sign-in/email', {
@@ -119,12 +136,16 @@ test.runIf(enabled)(
       expect(secondClient).toEqual([401, 401, 401, 401, 401]);
       expect((await signIn('192.0.2.2', '203.0.113.200')).status).toBe(429);
     } finally {
-      if (close) await close();
-      if (fixture) await fixture.end({ timeout: 5 });
+      if (close) {
+        await close();
+      }
+      if (fixture) {
+        await fixture.end({ timeout: 5 });
+      }
       await admin.unsafe(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);
       await admin.end({ timeout: 5 });
       vi.unstubAllEnvs();
     }
   },
-  30000,
+  30_000,
 );

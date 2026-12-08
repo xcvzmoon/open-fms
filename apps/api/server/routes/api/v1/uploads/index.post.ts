@@ -26,6 +26,7 @@ export default defineHandler(async (event) => {
   if (!parsed.success) {
     throw new HTTPError('UPLOAD_CREATE_INPUT_INVALID', { status: 400 });
   }
+
   try {
     assertUploadPolicy(
       caller,

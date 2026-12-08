@@ -14,7 +14,10 @@ describe('trusted auth request address', () => {
         'x-forwarded-for': '203.0.113.99',
         'x-real-ip': '203.0.113.99',
       },
-      body: JSON.stringify({ email: 'operator@example.test', password: 'dummy-password' }),
+      body: JSON.stringify({
+        email: 'operator@example.test',
+        password: 'dummy-password',
+      }),
     });
     const request = createAuthRequest(original, '192.0.2.1');
     expect(request.headers.get(clientIpHeader)).toBe('192.0.2.1');

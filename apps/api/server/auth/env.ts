@@ -58,16 +58,17 @@ export function resolveAuthEnv(source: Record<string, string | undefined> = proc
   const parsedVersion = v.safeParse(
     v.pipe(
       v.string(),
-      v.regex(/^\d+$/),
+      v.regex(/^\d+$/u),
       v.transform(Number),
       v.integer(),
       v.minValue(1),
-      v.maxValue(32767),
+      v.maxValue(32_767),
     ),
     source.AUTH_TOKEN_PEPPER_VERSION ?? '1',
   );
-  if (!parsedVersion.success)
+  if (!parsedVersion.success) {
     throw new Error('AUTH_ENV_INVALID: AUTH_TOKEN_PEPPER_VERSION_INVALID');
+  }
   const pepperVersion = parsedVersion.output;
   const isProduction = source.NODE_ENV === 'production';
 

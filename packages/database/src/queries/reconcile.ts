@@ -1,12 +1,12 @@
-import { and, asc, eq, gt, isNull, isNotNull } from 'drizzle-orm';
+import { and, asc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db } from '../client.ts';
-import { files, storageBackends } from '../tables/index.ts';
+import { files, serviceSettings, storageBackends } from '../tables/index.ts';
 
 export type ReconcileMismatch = {
   fileId: string;
   objectKey: string;
   expected: 'object_present' | 'object_missing';
-  observed: 'object_present' | 'object_missing';
+  observed: 'object_present' | 'object_missing' | 'object_changed';
 };
 export type ReconcileResult = {
   checked: number;
@@ -14,14 +14,22 @@ export type ReconcileResult = {
   mismatchCount: number;
   truncated: boolean;
   storageErrorCount: number;
-  storageErrors: { fileId: string; code: string }[];
+  storageErrors: {
+    fileId: string;
+    code: string;
+  }[];
+};
+type ReconcileLocation = {
+  bucket: string;
+  key: string;
+  abortSignal?: AbortSignal;
 };
 export type ReconcileStorage = {
-  headObject(location: {
-    bucket: string;
-    key: string;
-  }): Promise<{ etag: string; contentLength: number }>;
-  destroy(): void;
+  headObject: (location: ReconcileLocation) => Promise<{
+    etag: string;
+    contentLength: number;
+  }>;
+  destroy: () => void;
 };
 export type ReconcileCredentials = {
   accessKeyId: string;
@@ -34,11 +42,15 @@ type ReconcileRow = {
   objectKey: string;
   status: typeof files.$inferSelect.status;
   backend: ReconcileBackend | null;
+  expectedEtag: string | null;
+  sizeBytes: number | null;
 };
 
-async function* loadLiveFilePages(): AsyncGenerator<ReconcileRow[]> {
-  let cursor: string | undefined;
-  while (true) {
+async function* loadLiveFilePages(checkpoint: {
+  cursor: string | undefined;
+}): AsyncGenerator<ReconcileRow[]> {
+  const deadline = Date.now() + 5 * 60_000;
+  for (let page = 0; page < 50 && Date.now() < deadline; page += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Load the next page only after advancing the keyset cursor.
     const rows = await db
       .select({
@@ -46,6 +58,10 @@ async function* loadLiveFilePages(): AsyncGenerator<ReconcileRow[]> {
         objectKey: files.objectKey,
         status: files.status,
         backend: storageBackends,
+        expectedEtag: sql<
+          string | null
+        >`case when ${files.status} = 'clean' then ${files.etag} else ${files.sealedEtag} end`,
+        sizeBytes: files.sizeBytes,
       })
       .from(files)
       .leftJoin(storageBackends, eq(files.storageBackendId, storageBackends.id))
@@ -53,14 +69,17 @@ async function* loadLiveFilePages(): AsyncGenerator<ReconcileRow[]> {
         and(
           isNull(files.deletedAt),
           isNotNull(files.uploadedAt),
-          cursor ? gt(files.id, cursor) : undefined,
+          checkpoint.cursor ? gt(files.id, checkpoint.cursor) : undefined,
         ),
       )
       .orderBy(asc(files.id))
       .limit(200);
-    if (rows.length === 0) return;
+    if (rows.length === 0) {
+      checkpoint.cursor = undefined;
+      return;
+    }
     yield rows;
-    cursor = rows.at(-1)?.id;
+    checkpoint.cursor = rows.at(-1)?.id;
   }
 }
 
@@ -82,7 +101,9 @@ export async function reconcileObjectPages(
   const workers = Math.min(4, Math.max(1, Math.floor(concurrency) || 1));
   function recordError(fileId: string, code: string): void {
     result.storageErrorCount += 1;
-    if (result.storageErrors.length < 1000) result.storageErrors.push({ fileId, code });
+    if (result.storageErrors.length < 1000) {
+      result.storageErrors.push({ fileId, code });
+    }
   }
   async function checkRow(row: ReconcileRow): Promise<void> {
     const backend = row.backend;
@@ -90,10 +111,11 @@ export async function reconcileObjectPages(
       recordError(row.id, 'STORAGE_BACKEND_MISSING');
       return;
     }
+
     try {
       let pending = adapters.get(backend.id);
       if (!pending) {
-        pending = Promise.resolve().then(() => storageForBackend(backend));
+        pending = Promise.resolve().then(async () => storageForBackend(backend));
         adapters.set(backend.id, pending);
       }
       const storage = await pending;
@@ -103,8 +125,19 @@ export async function reconcileObjectPages(
       }
       const bucket = row.status === 'clean' ? backend.cleanBucket : backend.quarantineBucket;
       let observed: ReconcileMismatch['observed'] = 'object_present';
+
       try {
-        await storage.headObject({ bucket, key: row.objectKey });
+        const object = await storage.headObject({
+          bucket,
+          key: row.objectKey,
+          abortSignal: AbortSignal.timeout(30_000),
+        });
+        if (
+          (row.expectedEtag !== null && object.etag !== row.expectedEtag) ||
+          (row.sizeBytes !== null && object.contentLength !== row.sizeBytes)
+        ) {
+          observed = 'object_changed';
+        }
       } catch (error) {
         if (!(error instanceof Error) || !isNotFound(error)) {
           recordError(row.id, 'STORAGE_HEAD_FAILED');
@@ -117,22 +150,31 @@ export async function reconcileObjectPages(
       if (observed !== expected) {
         result.mismatchCount += 1;
         if (result.mismatches.length < 1000) {
-          result.mismatches.push({ fileId: row.id, objectKey: row.objectKey, expected, observed });
+          result.mismatches.push({
+            fileId: row.id,
+            objectKey: row.objectKey,
+            expected,
+            observed,
+          });
         }
       }
     } catch {
       recordError(row.id, 'STORAGE_ADAPTER_FAILED');
     }
   }
+
   try {
     for await (const rows of pages) {
       let next = 0;
       await Promise.all(
         Array.from({ length: workers }, async () => {
           while (next < rows.length) {
-            const row = rows[next++];
-            // oxlint-disable-next-line no-await-in-loop -- Await each worker operation to keep HEAD concurrency bounded.
-            if (row) await checkRow(row);
+            const row = rows[next];
+            next += 1;
+            if (row) {
+              // oxlint-disable-next-line no-await-in-loop -- Keep the number of concurrent HEAD requests bounded.
+              await checkRow(row);
+            }
           }
         }),
       );
@@ -157,5 +199,31 @@ export async function reconcileFileObjects(
   isNotFound: (error: Error) => boolean,
   concurrency = 4,
 ): Promise<ReconcileResult> {
-  return reconcileObjectPages(loadLiveFilePages(), storageForBackend, isNotFound, concurrency);
+  const key = 'reconcile-cursor';
+  const [saved] = await db
+    .select({ cursor: sql<string | null>`nullif(${serviceSettings.value} #>> '{}', '')` })
+    .from(serviceSettings)
+    .where(eq(serviceSettings.key, key));
+  const checkpoint = { cursor: saved?.cursor ?? undefined };
+  const result = await reconcileObjectPages(
+    loadLiveFilePages(checkpoint),
+    storageForBackend,
+    isNotFound,
+    concurrency,
+  );
+  await db
+    .insert(serviceSettings)
+    .values({
+      key,
+      value: checkpoint.cursor ?? '',
+    })
+    .onConflictDoUpdate({
+      target: serviceSettings.key,
+      setWhere: sql`(${serviceSettings.value} #>> '{}') = ${saved?.cursor ?? ''}`,
+      set: {
+        value: checkpoint.cursor ?? '',
+        updatedAt: new Date(),
+      },
+    });
+  return result;
 }

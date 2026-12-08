@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vite-plus/test';
 import { isEmailDomainAllowed } from '../src/security/email.ts';
 import {
+  type TokenPepper,
   generateHashedToken,
   hashToken,
   verifyTokenHash,
-  type TokenPepper,
 } from '../src/security/tokens.ts';
 
 const pepper: TokenPepper = {
@@ -19,9 +19,12 @@ describe('token security edge cases', () => {
   });
 
   test('different peppers produce different hashes', () => {
-    const a = hashToken('token', pepper);
-    const b = hashToken('token', { ...pepper, secret: 'other-pepper-secret-value-32-chars!!' });
-    expect(a.equals(b)).toBe(false);
+    const originalHash = hashToken('token', pepper);
+    const otherHash = hashToken('token', {
+      ...pepper,
+      secret: 'other-pepper-secret-value-32-chars!!',
+    });
+    expect(originalHash.equals(otherHash)).toBe(false);
   });
 
   test('generated tokens are unique', () => {

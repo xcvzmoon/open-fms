@@ -12,13 +12,19 @@ export function runProcessCanary(): CanaryResult {
     return {
       status: 'error',
       detail: 'canary_failed',
-      checks: { process: 'error', storage: 'skipped' },
+      checks: {
+        process: 'error',
+        storage: 'skipped',
+      },
     };
   }
   return {
     status: 'ok',
     detail: `ns:${elapsedNs}`,
-    checks: { process: 'ok', storage: 'skipped' },
+    checks: {
+      process: 'ok',
+      storage: 'skipped',
+    },
   };
 }
 
@@ -33,21 +39,31 @@ export async function runStorageCanary(input: StorageCanaryInput): Promise<Canar
     return {
       ...processResult,
       status: processResult.status === 'error' ? 'error' : 'skipped',
-      checks: { ...processResult.checks, storage: 'skipped' },
+      checks: {
+        ...processResult.checks,
+        storage: 'skipped',
+      },
     };
   }
+
   try {
     await input.head();
     return {
       status: 'ok',
       detail: processResult.detail,
-      checks: { process: 'ok', storage: 'ok' },
+      checks: {
+        process: 'ok',
+        storage: 'ok',
+      },
     };
   } catch (error) {
     return {
       status: 'error',
       detail: error instanceof Error ? error.message : 'storage_canary_failed',
-      checks: { process: 'ok', storage: 'error' },
+      checks: {
+        process: 'ok',
+        storage: 'error',
+      },
     };
   }
 }

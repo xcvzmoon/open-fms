@@ -13,7 +13,9 @@ export async function hashByteStream(
   let sizeBytes = 0;
   for await (const chunk of stream) {
     sizeBytes += chunk.length;
-    if (sizeBytes > maximumBytes) throw new Error('UPLOAD_SIZE_MISMATCH');
+    if (sizeBytes > maximumBytes) {
+      throw new Error('UPLOAD_SIZE_MISMATCH');
+    }
     hash.update(chunk);
   }
   return {

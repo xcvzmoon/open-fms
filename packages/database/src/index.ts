@@ -9,7 +9,7 @@ export {
   authUsers,
   authVerifications,
 } from './auth/schema.ts';
-export { closeDatabase, db } from './client.ts';
+export { closeDatabase, db, uploadLockDb } from './client.ts';
 export type { Database } from './client.ts';
 export {
   generateTimestamps,
@@ -61,6 +61,7 @@ export {
   failScanJob,
   markScanJobRunning,
   reclaimExpiredScanLeases,
+  releaseScanJob,
   type ClaimedScanJob,
 } from './queries/scan-jobs.ts';
 export { pingDatabase } from './queries/health.ts';

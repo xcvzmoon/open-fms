@@ -82,8 +82,8 @@ export default defineHandler(async (event) => {
       throw new HTTPError(error.message, { status: 416 });
     }
     if (error instanceof LifecycleError) {
-      const status =
-        error.code === 'FILE_NOT_FOUND' ? 404 : error.code === 'FILE_NOT_DOWNLOADABLE' ? 403 : 400;
+      const fallbackStatus = error.code === 'FILE_NOT_DOWNLOADABLE' ? 403 : 400;
+      const status = error.code === 'FILE_NOT_FOUND' ? 404 : fallbackStatus;
       throw new HTTPError(error.code, { status });
     }
     throw new HTTPError('DOWNLOAD_FAILED', { status: 500 });

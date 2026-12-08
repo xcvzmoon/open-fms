@@ -26,7 +26,7 @@ export default defineConfig({
   scheduledTasks: {
     '*/15 * * * *': 'sweep-expired',
     '0 * * * *': 'sweep-purge',
-    '0 2 * * *': 'sweep-reconcile',
+    '30 * * * *': 'sweep-reconcile',
     '*/5 * * * *': 'observability-canary',
   },
   alias: {

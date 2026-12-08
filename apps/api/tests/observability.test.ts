@@ -32,5 +32,8 @@ describe('resolveOtelConfig', () => {
 test('a skipped storage probe does not report storage connectivity success', async () => {
   const result = await runStorageCanary({ enabled: false });
   expect(result.status).toBe('skipped');
-  expect(result.checks).toEqual({ process: 'ok', storage: 'skipped' });
+  expect(result.checks).toEqual({
+    process: 'ok',
+    storage: 'skipped',
+  });
 });

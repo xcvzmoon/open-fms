@@ -1,5 +1,5 @@
 import { defineHandler } from 'nitro';
-import { getRequestIP, HTTPError, toRequest } from 'nitro/h3';
+import { HTTPError, getRequestIP, toRequest } from 'nitro/h3';
 import { auth } from '../../../auth/auth.ts';
 import { createAuthRequest } from '../../../auth/request.ts';
 
