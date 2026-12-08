@@ -27,8 +27,8 @@ catalogs:
   api:
     nitro: 3.0.260903-beta
   database:
-    drizzle-orm: 1.0.0-rc.5-5935859
-    drizzle-kit: 1.0.0-rc.5-5935859
+    drizzle-kit: 1.0.0-rc.6
+    drizzle-orm: 1.0.0-rc.6
     postgres: 3.4.9
   otel:
     '@opentelemetry/exporter-trace-otlp-http': 0.222.0
