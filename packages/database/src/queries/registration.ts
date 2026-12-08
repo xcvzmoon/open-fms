@@ -45,8 +45,10 @@ export type IssuedSetupCode = {
 
 export { isEmailDomainAllowed } from '../security/email.ts';
 
-export async function loadSignupSettings(): Promise<SignupSettings> {
-  const rows = await db
+export async function loadSignupSettings(
+  executor: Pick<typeof db, 'select'> = db,
+): Promise<SignupSettings> {
+  const rows = await executor
     .select()
     .from(serviceSettings)
     .where(eq(serviceSettings.key, 'signup'))
@@ -98,8 +100,11 @@ export async function saveSignupSettings(
   });
 }
 
-export async function assertSignupAllowed(email: string): Promise<void> {
-  const settings = await loadSignupSettings();
+export async function assertSignupAllowed(
+  email: string,
+  settingsQuery: Pick<typeof db, 'select'> = db,
+): Promise<void> {
+  const settings = await loadSignupSettings(settingsQuery);
   if (settings.mode === 'disabled') {
     throw new Error('SIGNUP_DISABLED');
   }
@@ -124,7 +129,7 @@ export async function createSelfSignupCaller(input: {
     if (!user) {
       throw new Error('VERIFIED_ACCOUNT_REQUIRED');
     }
-    await assertSignupAllowed(user.email);
+    await assertSignupAllowed(user.email, tx);
     const [caller] = await tx
       .insert(callers)
       .values({
