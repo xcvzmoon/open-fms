@@ -43,7 +43,7 @@ export async function openDownload(
     throw new LifecycleError('FILE_NOT_FOUND');
   }
 
-  if (file.status !== 'clean') {
+  if (file.status !== 'clean' || !file.etag) {
     throw new LifecycleError('FILE_NOT_DOWNLOADABLE');
   }
 
@@ -73,6 +73,7 @@ export async function openDownload(
       bucket: backend.cleanBucket,
       key: file.objectKey,
       range,
+      expectedEtag: file.etag,
       abortSignal: input.abortSignal,
     });
 
