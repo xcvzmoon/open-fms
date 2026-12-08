@@ -1,6 +1,6 @@
 {
-  "name": "buildr",
-  "description": "An opinionated monorepo foundation for building modern full-stack TypeScript applications",
+  "name": "open-fms",
+  "description": "File management API for S3-compatible object storage",
   "version": "0.0.6",
   "type": "module",
   "private": true,
