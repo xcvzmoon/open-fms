@@ -16,13 +16,17 @@ export async function spoolObject(
 }> {
   const directory = await mkdtemp(join(tmpdir(), 'fms-scan-'));
   const path = join(directory, 'object');
-  const cleanup = () => rm(directory, { recursive: true, force: true });
+  const cleanup = async (): Promise<void> =>
+    rm(directory, {
+      recursive: true,
+      force: true,
+    });
   const reader = body.getReader();
   const hash = createHash('sha256');
   const prefix = Buffer.alloc(8192);
   let sizeBytes = 0;
   let prefixLength = 0;
-  const abort = () => {
+  const abort = (): void => {
     void reader.cancel().catch(() => {});
   };
   signal.addEventListener('abort', abort, { once: true });
@@ -34,9 +38,13 @@ export async function spoolObject(
         // oxlint-disable-next-line no-await-in-loop -- Read and persist one chunk at a time to bound memory and preserve byte order.
         const result = await reader.read();
         signal.throwIfAborted();
-        if (result.done) break;
+        if (result.done) {
+          break;
+        }
         sizeBytes += result.value.length;
-        if (sizeBytes > maxBytes) throw new Error('SCAN_SIZE_LIMIT');
+        if (sizeBytes > maxBytes) {
+          throw new Error('SCAN_SIZE_LIMIT');
+        }
         hash.update(result.value);
         const copied = Math.min(prefix.length - prefixLength, result.value.length);
         prefix.set(result.value.subarray(0, copied), prefixLength);

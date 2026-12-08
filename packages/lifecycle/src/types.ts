@@ -1,16 +1,18 @@
+import type { ObjectLocation } from '@open-fms/storage';
+
 export type LifecycleStorage = {
-  copyObject(input: {
+  copyObject: (input: {
     sourceBucket: string;
     sourceKey: string;
     destinationBucket: string;
     destinationKey: string;
     sourceEtag?: string;
-  }): Promise<{ etag: string }>;
-  headObject(location: {
-    bucket: string;
-    key: string;
-  }): Promise<{ etag: string; contentLength: number }>;
-  deleteObject(location: { bucket: string; key: string }): Promise<void>;
+  }) => Promise<{ etag: string }>;
+  headObject: (location: ObjectLocation) => Promise<{
+    etag: string;
+    contentLength: number;
+  }>;
+  deleteObject: (location: ObjectLocation) => Promise<void>;
 };
 
 export type QuotaSnapshot = {
@@ -41,9 +43,9 @@ export type LifecycleFailure = {
 };
 
 export class LifecycleError extends Error {
-  readonly code: LifecycleErrorCode;
+  public readonly code: LifecycleErrorCode;
 
-  constructor(code: LifecycleErrorCode) {
+  public constructor(code: LifecycleErrorCode) {
     super(code);
     this.name = 'LifecycleError';
     this.code = code;

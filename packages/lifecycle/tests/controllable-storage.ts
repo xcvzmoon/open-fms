@@ -23,11 +23,17 @@ export type ControllableStorage = LifecycleStorage & {
   failNextCopy: Error | null;
   failNextHead: Error | null;
   failNextDelete: Error | null;
-  seedObject(location: { bucket: string; key: string }, object: StoredObject): void;
+  seedObject: (
+    location: {
+      bucket: string;
+      key: string;
+    },
+    object: StoredObject,
+  ) => void;
   objects: Map<string, StoredObject>;
 };
 
-function objectKey(location: { bucket: string; key: string }): string {
+function objectKey(location: DeleteRecord): string {
   return `${location.bucket}/${location.key}`;
 }
 
@@ -58,49 +64,60 @@ export function createControllableStorage(): ControllableStorage {
     seedObject(location, object) {
       objects.set(objectKey(location), object);
     },
-    copyObject(input) {
+    async copyObject(input) {
       copies.push(input);
       if (failNextCopy) {
         const error = failNextCopy;
         failNextCopy = null;
-        return Promise.reject(error);
+        throw error;
       }
-      const source = objects.get(objectKey({ bucket: input.sourceBucket, key: input.sourceKey }));
-      if (input.sourceEtag && source?.etag !== input.sourceEtag)
-        return Promise.reject(new Error('STORAGE_PROMOTE_MISMATCH'));
+      const source = objects.get(
+        objectKey({
+          bucket: input.sourceBucket,
+          key: input.sourceKey,
+        }),
+      );
+      if (input.sourceEtag && source?.etag !== input.sourceEtag) {
+        throw new Error('STORAGE_PROMOTE_MISMATCH');
+      }
       const etag = source?.etag ?? 'copied-etag';
-      objects.set(objectKey({ bucket: input.destinationBucket, key: input.destinationKey }), {
-        etag,
-        contentLength: source?.contentLength ?? 0,
-      });
-      return Promise.resolve({ etag });
+      objects.set(
+        objectKey({
+          bucket: input.destinationBucket,
+          key: input.destinationKey,
+        }),
+        {
+          etag,
+          contentLength: source?.contentLength ?? 0,
+        },
+      );
+      return { etag };
     },
-    headObject(location) {
+    async headObject(location) {
       if (failNextHead) {
         const error = failNextHead;
         failNextHead = null;
-        return Promise.reject(error);
+        throw error;
       }
       const object = objects.get(objectKey(location));
       if (!object) {
-        return Promise.reject(new Error('CONTROLLABLE_STORAGE_MISSING_OBJECT'));
+        throw new Error('CONTROLLABLE_STORAGE_MISSING_OBJECT');
       }
-      return Promise.resolve({
+      return {
         etag: object.etag,
         contentLength: object.contentLength,
         contentType: undefined,
         lastModified: undefined,
-      });
+      };
     },
-    deleteObject(location) {
+    async deleteObject(location) {
       deletes.push(location);
       if (storage.failNextDelete) {
         const error = storage.failNextDelete;
         storage.failNextDelete = null;
-        return Promise.reject(error);
+        throw error;
       }
       objects.delete(objectKey(location));
-      return Promise.resolve();
     },
   };
 

@@ -8,8 +8,8 @@ import {
   uploadSessions,
 } from '@open-fms/database';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
-import { canTransition, isDownloadableStatus, type FileStatus } from './status.ts';
-import { LifecycleError, type LifecycleStorage } from './types.ts';
+import { type FileStatus, canTransition, isDownloadableStatus } from './status.ts';
+import { type LifecycleStorage, LifecycleError } from './types.ts';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type UploadMode = 'proxy_single' | 'proxy_parts';
@@ -47,8 +47,9 @@ export type GuardedTransitionInput = {
 };
 
 async function transitionFile(input: GuardedTransitionInput, tx: Transaction): Promise<void> {
-  if (!canTransition(input.expectedStatus, input.toStatus))
+  if (!canTransition(input.expectedStatus, input.toStatus)) {
     throw new LifecycleError('FILE_TRANSITION_INVALID');
+  }
   const rows = await tx
     .update(files)
     .set({
@@ -65,33 +66,42 @@ async function transitionFile(input: GuardedTransitionInput, tx: Transaction): P
       ),
     )
     .returning({ id: files.id });
-  if (!rows[0]) throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+  if (!rows[0]) {
+    throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+  }
 }
 
 export async function createFileWithUploadSession(input: CreateFileInput): Promise<CreatedFile> {
   const reserveBytes = input.declaredSizeBytes;
-  if (reserveBytes === null || !Number.isSafeInteger(reserveBytes) || reserveBytes < 0)
+  if (reserveBytes === null || !Number.isSafeInteger(reserveBytes) || reserveBytes < 0) {
     throw new LifecycleError('UPLOAD_LIMIT_INVALID');
+  }
   return db.transaction(async (tx) => {
     const [caller] = await tx
       .select()
       .from(callers)
       .where(eq(callers.id, input.callerId))
       .for('update');
-    if (caller?.status !== 'active' || caller.deletedAt)
+    if (caller?.status !== 'active' || caller.deletedAt) {
       throw new LifecycleError('CALLER_NOT_ACTIVE');
-    if (reserveBytes > caller.maxFileSizeBytes) throw new LifecycleError('UPLOAD_LIMIT_INVALID');
+    }
+    if (reserveBytes > caller.maxFileSizeBytes) {
+      throw new LifecycleError('UPLOAD_LIMIT_INVALID');
+    }
     if (
-      caller.allowedContentTypes.length &&
+      caller.allowedContentTypes.length > 0 &&
       (!input.declaredContentType ||
         !caller.allowedContentTypes.includes(input.declaredContentType))
-    )
+    ) {
       throw new LifecycleError('UPLOAD_TYPE_NOT_ALLOWED');
+    }
     const [backend] = await tx
       .select()
       .from(storageBackends)
       .where(eq(storageBackends.id, input.storageBackendId));
-    if (backend?.status !== 'active') throw new LifecycleError('FILE_NOT_FOUND');
+    if (backend?.status !== 'active') {
+      throw new LifecycleError('FILE_NOT_FOUND');
+    }
     if (input.idempotencyKey) {
       const [existing] = await tx
         .select()
@@ -112,8 +122,9 @@ export async function createFileWithUploadSession(input: CreateFileInput): Promi
           session.mode !== input.mode ||
           existing.storageBackendId !== input.storageBackendId ||
           existing.declaredContentType !== input.declaredContentType
-        )
+        ) {
           throw new LifecycleError('UPLOAD_SESSION_INVALID');
+        }
         return {
           fileId: existing.id,
           uploadSessionId: session.id,
@@ -128,12 +139,15 @@ export async function createFileWithUploadSession(input: CreateFileInput): Promi
       .from(callerUsage)
       .where(eq(callerUsage.callerId, input.callerId))
       .for('update');
-    if (!usage) throw new LifecycleError('LIFECYCLE_FAILED');
+    if (!usage) {
+      throw new LifecycleError('LIFECYCLE_FAILED');
+    }
     if (
       caller.quotaBytes !== null &&
       usage.bytesUsed + usage.bytesReserved + reserveBytes > caller.quotaBytes
-    )
+    ) {
       throw new LifecycleError('QUOTA_EXCEEDED');
+    }
     const [file] = await tx
       .insert(files)
       .values({
@@ -148,7 +162,9 @@ export async function createFileWithUploadSession(input: CreateFileInput): Promi
         status: 'initiated',
       })
       .returning({ id: files.id });
-    if (!file) throw new LifecycleError('LIFECYCLE_FAILED');
+    if (!file) {
+      throw new LifecycleError('LIFECYCLE_FAILED');
+    }
     const [session] = await tx
       .insert(uploadSessions)
       .values({
@@ -161,7 +177,9 @@ export async function createFileWithUploadSession(input: CreateFileInput): Promi
         expiresAt: input.expiresAt,
       })
       .returning({ id: uploadSessions.id });
-    if (!session) throw new LifecycleError('LIFECYCLE_FAILED');
+    if (!session) {
+      throw new LifecycleError('LIFECYCLE_FAILED');
+    }
     await tx
       .update(callerUsage)
       .set({
@@ -183,8 +201,15 @@ export async function markUploading(input: {
   fileId: string;
   expectedRowVersion: number;
 }): Promise<void> {
-  await db.transaction((tx) =>
-    transitionFile({ ...input, expectedStatus: 'initiated', toStatus: 'uploading' }, tx),
+  await db.transaction(async (tx) =>
+    transitionFile(
+      {
+        ...input,
+        expectedStatus: 'initiated',
+        toStatus: 'uploading',
+      },
+      tx,
+    ),
   );
 }
 
@@ -196,11 +221,15 @@ export async function completeAndEnqueueScan(input: {
   etag: string;
   sealedEtag: string;
   detectedContentType: string | null;
-}): Promise<{ status: FileStatus; rowVersion: number }> {
+}): Promise<{
+  status: FileStatus;
+  rowVersion: number;
+}> {
   return db.transaction(async (tx) => {
     const [file] = await tx.select().from(files).where(eq(files.id, input.fileId)).for('update');
-    if (file?.status !== 'uploading' || file.rowVersion !== input.expectedRowVersion)
+    if (file?.status !== 'uploading' || file.rowVersion !== input.expectedRowVersion) {
       throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+    }
     const [session] = await tx
       .select()
       .from(uploadSessions)
@@ -210,24 +239,30 @@ export async function completeAndEnqueueScan(input: {
       !session ||
       session.expiresAt <= new Date() ||
       !['initiated', 'uploading', 'completing'].includes(session.status)
-    )
+    ) {
       throw new LifecycleError('UPLOAD_SESSION_INVALID');
+    }
     if (
       session.declaredSizeBytes === null ||
       !Number.isSafeInteger(input.sizeBytes) ||
       input.sizeBytes !== session.declaredSizeBytes
-    )
+    ) {
       throw new LifecycleError('UPLOAD_SIZE_MISMATCH');
-    if (input.checksumSha256.length !== 32 || !input.etag || input.etag !== input.sealedEtag)
+    }
+    if (input.checksumSha256.length !== 32 || !input.etag || input.etag !== input.sealedEtag) {
       throw new LifecycleError('STORAGE_SEAL_MISMATCH');
+    }
     const [caller] = await tx
       .select()
       .from(callers)
       .where(eq(callers.id, file.callerId))
       .for('update');
-    if (caller?.status !== 'active' || caller.deletedAt)
+    if (caller?.status !== 'active' || caller.deletedAt) {
       throw new LifecycleError('CALLER_NOT_ACTIVE');
-    if (input.sizeBytes > caller.maxFileSizeBytes) throw new LifecycleError('UPLOAD_LIMIT_INVALID');
+    }
+    if (input.sizeBytes > caller.maxFileSizeBytes) {
+      throw new LifecycleError('UPLOAD_LIMIT_INVALID');
+    }
     const uploadedAt = new Date();
     const retainUntil =
       caller.retentionDays === null
@@ -250,8 +285,13 @@ export async function completeAndEnqueueScan(input: {
       })
       .where(and(eq(files.id, file.id), eq(files.rowVersion, input.expectedRowVersion)))
       .returning({ rowVersion: files.rowVersion });
-    if (!updated) throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
-    await tx.insert(scanJobs).values({ fileId: file.id, status: 'pending' });
+    if (!updated) {
+      throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+    }
+    await tx.insert(scanJobs).values({
+      fileId: file.id,
+      status: 'pending',
+    });
     await tx
       .update(uploadSessions)
       .set({
@@ -278,8 +318,13 @@ export async function completeAndEnqueueScan(input: {
         ),
       )
       .returning({ callerId: callerUsage.callerId });
-    if (!usage) throw new LifecycleError('LIFECYCLE_FAILED');
-    return { status: 'quarantined', rowVersion: updated.rowVersion };
+    if (!usage) {
+      throw new LifecycleError('LIFECYCLE_FAILED');
+    }
+    return {
+      status: 'quarantined',
+      rowVersion: updated.rowVersion,
+    };
   });
 }
 
@@ -287,8 +332,15 @@ export async function markScanning(input: {
   fileId: string;
   expectedRowVersion: number;
 }): Promise<void> {
-  await db.transaction((tx) =>
-    transitionFile({ ...input, expectedStatus: 'quarantined', toStatus: 'scanning' }, tx),
+  await db.transaction(async (tx) =>
+    transitionFile(
+      {
+        ...input,
+        expectedStatus: 'quarantined',
+        toStatus: 'scanning',
+      },
+      tx,
+    ),
   );
 }
 
@@ -320,7 +372,9 @@ export async function applyScanVerdict(input: {
         ),
       )
       .for('update');
-    if (!job) throw new LifecycleError('SCAN_LEASE_LOST');
+    if (!job) {
+      throw new LifecycleError('SCAN_LEASE_LOST');
+    }
     const [file] = await tx
       .select()
       .from(files)
@@ -332,8 +386,9 @@ export async function applyScanVerdict(input: {
         ),
       )
       .for('update');
-    if (!file || file.objectKey !== input.objectKey || file.sealedEtag !== input.sealedEtag)
+    if (!file || file.objectKey !== input.objectKey || file.sealedEtag !== input.sealedEtag) {
       throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+    }
     let promotedEtag: string | undefined;
     if (input.verdict === 'clean') {
       const copied = await input.storage.copyObject({
@@ -347,13 +402,15 @@ export async function applyScanVerdict(input: {
         bucket: input.cleanBucket,
         key: file.objectKey,
       });
-      if (!copied.etag || copied.etag !== head.etag || head.contentLength !== file.sizeBytes)
+      if (!copied.etag || copied.etag !== head.etag || head.contentLength !== file.sizeBytes) {
         throw new LifecycleError('STORAGE_PROMOTE_MISMATCH');
+      }
       promotedEtag = head.etag;
     }
     const now = new Date();
-    if (!job.leaseExpiresAt || job.leaseExpiresAt <= now)
+    if (!job.leaseExpiresAt || job.leaseExpiresAt <= now) {
       throw new LifecycleError('SCAN_LEASE_LOST');
+    }
     const patch: NonNullable<GuardedTransitionInput['patch']> = {
       scannedAt: now,
       scanPolicyVersion: input.scanPolicyVersion ?? null,
@@ -395,14 +452,17 @@ export async function abortFile(input: {
         ),
       )
       .for('update');
-    if (!file) throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+    if (!file) {
+      throw new LifecycleError('FILE_ROW_VERSION_CONFLICT');
+    }
     const [session] = await tx
       .select()
       .from(uploadSessions)
       .where(eq(uploadSessions.fileId, file.id))
       .for('update');
-    if (!session || session.declaredSizeBytes === null)
+    if (!session || session.declaredSizeBytes === null) {
       throw new LifecycleError('UPLOAD_SESSION_INVALID');
+    }
     await tx.select().from(callers).where(eq(callers.id, file.callerId)).for('update');
     await tx
       .update(files)
@@ -438,7 +498,9 @@ export async function abortFile(input: {
         ),
       )
       .returning({ callerId: callerUsage.callerId });
-    if (!usage) throw new LifecycleError('LIFECYCLE_FAILED');
+    if (!usage) {
+      throw new LifecycleError('LIFECYCLE_FAILED');
+    }
   });
 }
 
@@ -458,12 +520,25 @@ export async function markDeleted(input: {
       .from(files)
       .where(and(eq(files.id, input.fileId), eq(files.legalHold, false)))
       .for('update');
-    if (!file || (file.retainUntil && file.retainUntil > new Date()))
+    if (!file || (file.retainUntil && file.retainUntil > new Date())) {
       throw new LifecycleError('FILE_TRANSITION_INVALID');
-    await transitionFile({ ...input, toStatus: 'deleted', patch: { deletedAt: new Date() } }, tx);
+    }
+    await transitionFile(
+      {
+        ...input,
+        toStatus: 'deleted',
+        patch: { deletedAt: new Date() },
+      },
+      tx,
+    );
     await tx
       .update(scanJobs)
-      .set({ status: 'cancelled', leaseToken: null, leaseExpiresAt: null, updatedAt: new Date() })
+      .set({
+        status: 'cancelled',
+        leaseToken: null,
+        leaseExpiresAt: null,
+        updatedAt: new Date(),
+      })
       .where(
         and(
           eq(scanJobs.fileId, file.id),
@@ -474,7 +549,9 @@ export async function markDeleted(input: {
 }
 
 export function assertDownloadable(status: FileStatus): void {
-  if (!isDownloadableStatus(status)) throw new LifecycleError('FILE_NOT_DOWNLOADABLE');
+  if (!isDownloadableStatus(status)) {
+    throw new LifecycleError('FILE_NOT_DOWNLOADABLE');
+  }
 }
 export async function expireStaleUpload(input: {
   fileId: string;
@@ -493,12 +570,13 @@ export async function purgeFile(input: {
   quarantineBucket: string;
   forensicBucket: string | null;
 }): Promise<void> {
-  if (input.expectedStatus !== 'deleted')
+  if (input.expectedStatus !== 'deleted') {
     await markDeleted({
       fileId: input.fileId,
       expectedStatus: input.expectedStatus,
       expectedRowVersion: input.expectedRowVersion,
     });
+  }
   await db.transaction(async (tx) => {
     const [file] = await tx
       .select()
@@ -512,16 +590,24 @@ export async function purgeFile(input: {
         ),
       )
       .for('update');
-    if (!file) return;
-    if (file.retainUntil && file.retainUntil > new Date())
+    if (!file) {
+      return;
+    }
+    if (file.retainUntil && file.retainUntil > new Date()) {
       throw new LifecycleError('FILE_TRANSITION_INVALID');
+    }
     for (const bucket of new Set([
       input.cleanBucket,
       input.quarantineBucket,
       input.forensicBucket,
     ])) {
-      // oxlint-disable-next-line no-await-in-loop -- Keep transaction operations ordered and stop on the first failure.
-      if (bucket) await input.storage.deleteObject({ bucket, key: file.objectKey });
+      if (bucket) {
+        // oxlint-disable-next-line no-await-in-loop -- Keep transaction operations ordered and stop on the first failure.
+        await input.storage.deleteObject({
+          bucket,
+          key: file.objectKey,
+        });
+      }
     }
     if (file.uploadedAt) {
       await tx.select().from(callers).where(eq(callers.id, file.callerId)).for('update');

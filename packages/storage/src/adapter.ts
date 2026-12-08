@@ -1,3 +1,4 @@
+import type { S3ClientConfig } from '@aws-sdk/client-s3';
 import type {
   CopyObjectResult,
   HeadObjectResult,
@@ -22,7 +23,6 @@ import {
   S3Client,
   S3ServiceException,
   UploadPartCommand,
-  type S3ClientConfig,
 } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -34,16 +34,16 @@ export type StorageAdapterOptions = {
 };
 
 function encodeCopySegment(segment: string): string {
-  return encodeURIComponent(segment).replace(
-    /[!'()*]/g,
-    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  return encodeURIComponent(segment).replaceAll(
+    /[!'()*]/gu,
+    (character) => `%${(character.codePointAt(0) ?? 0).toString(16).toUpperCase()}`,
   );
 }
 
 function buildClientConfig(options: StorageAdapterOptions): S3ClientConfig {
   return {
     requestHandler: {
-      connectionTimeout: 5_000,
+      connectionTimeout: 5000,
       socketTimeout: 30_000,
       requestTimeout: 60_000,
       throwOnRequestTimeout: true,
@@ -68,28 +68,28 @@ export class S3StorageAdapter {
   readonly #client: S3Client;
   readonly #config: StorageBackendConfig;
 
-  constructor(options: StorageAdapterOptions) {
+  public constructor(options: StorageAdapterOptions) {
     this.#config = options.config;
     this.#client = new S3Client(buildClientConfig(options));
   }
 
-  get backendId(): string {
+  public get backendId(): string {
     return this.#config.id;
   }
 
-  get quarantineBucket(): string {
+  public get quarantineBucket(): string {
     return this.#config.quarantineBucket;
   }
 
-  get cleanBucket(): string {
+  public get cleanBucket(): string {
     return this.#config.cleanBucket;
   }
 
-  get forensicBucket(): string | null {
+  public get forensicBucket(): string | null {
     return this.#config.forensicBucket;
   }
 
-  async putObject(input: PutObjectInput): Promise<PutObjectResult> {
+  public async putObject(input: PutObjectInput): Promise<PutObjectResult> {
     input.abortSignal?.throwIfAborted();
     const multipart = new Upload({
       client: this.#client,
@@ -106,7 +106,9 @@ export class S3StorageAdapter {
       leavePartsOnError: false,
     });
     function abort(): void {
-      if (input.body instanceof Readable) input.body.destroy();
+      if (input.body instanceof Readable) {
+        input.body.destroy();
+      }
       void multipart.abort().catch(() => {});
     }
     input.abortSignal?.addEventListener('abort', abort, { once: true });
@@ -123,7 +125,7 @@ export class S3StorageAdapter {
     }
   }
 
-  async getObject(location: {
+  public async getObject(location: {
     bucket: string;
     key: string;
     range?: string | undefined;
@@ -157,7 +159,7 @@ export class S3StorageAdapter {
     };
   }
 
-  async headObject(location: {
+  public async headObject(location: {
     bucket: string;
     key: string;
     abortSignal?: AbortSignal | undefined;
@@ -178,7 +180,7 @@ export class S3StorageAdapter {
     };
   }
 
-  async copyObject(input: {
+  public async copyObject(input: {
     abortSignal?: AbortSignal | undefined;
     sourceBucket: string;
     sourceKey: string;
@@ -191,7 +193,7 @@ export class S3StorageAdapter {
         Bucket: input.destinationBucket,
         Key: input.destinationKey,
         CopySource: [input.sourceBucket, ...input.sourceKey.split('/')]
-          .map(encodeCopySegment)
+          .map((segment) => encodeCopySegment(segment))
           .join('/'),
         CopySourceIfMatch: input.sourceEtag,
         MetadataDirective: 'COPY',
@@ -205,7 +207,7 @@ export class S3StorageAdapter {
     };
   }
 
-  async deleteObject(location: {
+  public async deleteObject(location: {
     bucket: string;
     key: string;
     abortSignal?: AbortSignal | undefined;
@@ -219,7 +221,7 @@ export class S3StorageAdapter {
     );
   }
 
-  async createMultipartUpload(input: {
+  public async createMultipartUpload(input: {
     abortSignal?: AbortSignal | undefined;
     bucket: string;
     key: string;
@@ -239,7 +241,7 @@ export class S3StorageAdapter {
     return { uploadId: result.UploadId };
   }
 
-  async uploadPart(input: {
+  public async uploadPart(input: {
     bucket: string;
     key: string;
     uploadId: string;
@@ -269,12 +271,15 @@ export class S3StorageAdapter {
     };
   }
 
-  async completeMultipartUpload(input: {
+  public async completeMultipartUpload(input: {
     abortSignal?: AbortSignal | undefined;
     bucket: string;
     key: string;
     uploadId: string;
-    parts: { partNumber: number; etag: string }[];
+    parts: {
+      partNumber: number;
+      etag: string;
+    }[];
   }): Promise<PutObjectResult> {
     const result = await this.#client.send(
       new CompleteMultipartUploadCommand({
@@ -297,7 +302,7 @@ export class S3StorageAdapter {
     return { etag: etag.replaceAll('"', '') };
   }
 
-  async abortMultipartUpload(input: {
+  public async abortMultipartUpload(input: {
     abortSignal?: AbortSignal | undefined;
     bucket: string;
     key: string;
@@ -313,11 +318,13 @@ export class S3StorageAdapter {
         { abortSignal: input.abortSignal },
       );
     } catch (error) {
-      if (!(error instanceof Error) || error.name !== 'NoSuchUpload') throw error;
+      if (!(error instanceof Error) || error.name !== 'NoSuchUpload') {
+        throw error;
+      }
     }
   }
 
-  async presignPut(input: PresignPutInput): Promise<PresignPutResult> {
+  public async presignPut(input: PresignPutInput): Promise<PresignPutResult> {
     const command = new PutObjectCommand({
       Bucket: input.location.bucket,
       Key: input.location.key,
@@ -338,7 +345,7 @@ export class S3StorageAdapter {
     };
   }
 
-  destroy(): void {
+  public destroy(): void {
     this.#client.destroy();
   }
 }

@@ -1,5 +1,5 @@
 import type { StorageBackendConfig, StorageCredentials } from '../src/index.ts';
-import { CreateBucketCommand, S3Client, type S3ClientConfig } from '@aws-sdk/client-s3';
+import { type S3ClientConfig, CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
 
 function isBucketExists(error: Error): boolean {
   return (

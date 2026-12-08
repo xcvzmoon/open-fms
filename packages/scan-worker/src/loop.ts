@@ -12,7 +12,10 @@ export async function runWorkerLoop(
       // oxlint-disable-next-line no-await-in-loop -- Process one job and its backoff before claiming another job.
       const outcome = await processNext();
       failures = outcome.status === 'failed' ? Math.min(failures + 1, 6) : 0;
-      if (outcome.status !== 'skipped' && outcome.status !== 'failed') continue;
+      if (outcome.status !== 'skipped' && outcome.status !== 'failed') {
+        // oxlint-disable-next-line no-continue -- Claim the next job immediately after successful work.
+        continue;
+      }
     } catch {
       failures = Math.min(failures + 1, 6);
     }
@@ -20,7 +23,9 @@ export async function runWorkerLoop(
       // oxlint-disable-next-line no-await-in-loop -- Process one job and its backoff before claiming another job.
       await delay(Math.min(60_000, pollIntervalMs * 2 ** failures), undefined, { signal });
     } catch {
-      if (!signal.aborted) throw new Error('SCAN_POLL_FAILED');
+      if (!signal.aborted) {
+        throw new Error('SCAN_POLL_FAILED');
+      }
     }
   }
 }

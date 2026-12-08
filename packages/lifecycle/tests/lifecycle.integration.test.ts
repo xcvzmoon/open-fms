@@ -3,7 +3,9 @@ import { afterAll, describe, expect, test } from 'vite-plus/test';
 import { createControllableStorage } from './controllable-storage.ts';
 
 function fixtureDatabaseEnabled(): boolean {
-  if (process.env.FMS_LIFECYCLE_INTEGRATION !== '1') return false;
+  if (process.env.FMS_LIFECYCLE_INTEGRATION !== '1') {
+    return false;
+  }
   let databaseUrl: URL;
   try {
     databaseUrl = new URL(process.env.DB_URL ?? '');
@@ -35,7 +37,10 @@ async function loadModules() {
 
 type DbModule = Awaited<ReturnType<typeof loadModules>>['db'];
 
-async function seedTenant(db: DbModule): Promise<{ callerId: string; backendId: string }> {
+async function seedTenant(db: DbModule): Promise<{
+  callerId: string;
+  backendId: string;
+}> {
   const backendRows = await db.db
     .insert(db.storageBackends)
     .values({
@@ -81,13 +86,19 @@ async function seedTenant(db: DbModule): Promise<{ callerId: string; backendId: 
   }
 
   ownedCallerIds.push(caller.id);
-  return { callerId: caller.id, backendId: backend.id };
+  return {
+    callerId: caller.id,
+    backendId: backend.id,
+  };
 }
 
 async function ownScanJob(
   db: DbModule,
   fileId: string,
-): Promise<{ scanJobId: string; leaseToken: string }> {
+): Promise<{
+  scanJobId: string;
+  leaseToken: string;
+}> {
   const leaseToken = crypto.randomUUID();
   const [job] = await db.db
     .update(db.scanJobs)
@@ -98,8 +109,13 @@ async function ownScanJob(
     })
     .where(eq(db.scanJobs.fileId, fileId))
     .returning({ scanJobId: db.scanJobs.id });
-  if (!job) throw new Error('SEED_SCAN_JOB_FAILED');
-  return { scanJobId: job.scanJobId, leaseToken };
+  if (!job) {
+    throw new Error('SEED_SCAN_JOB_FAILED');
+  }
+  return {
+    scanJobId: job.scanJobId,
+    leaseToken,
+  };
 }
 
 async function scanningFixture() {
@@ -116,7 +132,10 @@ async function scanningFixture() {
     mode: 'proxy_single',
     expiresAt: new Date(Date.now() + 60_000),
   });
-  await lifecycle.markUploading({ fileId: created.fileId, expectedRowVersion: 1 });
+  await lifecycle.markUploading({
+    fileId: created.fileId,
+    expectedRowVersion: 1,
+  });
   await lifecycle.completeAndEnqueueScan({
     fileId: created.fileId,
     expectedRowVersion: 2,
@@ -126,12 +145,21 @@ async function scanningFixture() {
     sealedEtag: 'audit-etag',
     detectedContentType: null,
   });
-  await lifecycle.markScanning({ fileId: created.fileId, expectedRowVersion: 3 });
+  await lifecycle.markScanning({
+    fileId: created.fileId,
+    expectedRowVersion: 3,
+  });
   const lease = await ownScanJob(db, created.fileId);
   const storage = createControllableStorage();
   storage.seedObject(
-    { bucket: 'quarantine', key: created.objectKey },
-    { etag: 'audit-etag', contentLength: 32 },
+    {
+      bucket: 'quarantine',
+      key: created.objectKey,
+    },
+    {
+      etag: 'audit-etag',
+      contentLength: 32,
+    },
   );
   const verdict = {
     fileId: created.fileId,
@@ -149,16 +177,18 @@ async function scanningFixture() {
 
 describe.skipIf(!hasDatabase)('lifecycle integration', () => {
   afterAll(async () => {
-    if (!ownedBackendIds.length && !ownedCallerIds.length && !ownedUserIds.length) return;
+    if (ownedBackendIds.length === 0 && ownedCallerIds.length === 0 && ownedUserIds.length === 0) {
+      return;
+    }
     const { db } = await loadModules();
     await db.db.transaction(async (tx) => {
-      if (ownedCallerIds.length) {
+      if (ownedCallerIds.length > 0) {
         const ownedFiles = await tx
           .select({ id: db.files.id })
           .from(db.files)
           .where(inArray(db.files.callerId, ownedCallerIds));
         const ownedFileIds = ownedFiles.map(({ id }) => id);
-        if (ownedFileIds.length) {
+        if (ownedFileIds.length > 0) {
           await tx.delete(db.scanJobs).where(inArray(db.scanJobs.fileId, ownedFileIds));
           await tx.delete(db.uploadSessions).where(inArray(db.uploadSessions.fileId, ownedFileIds));
           await tx.delete(db.files).where(inArray(db.files.id, ownedFileIds));
@@ -166,10 +196,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
         await tx.delete(db.callerUsage).where(inArray(db.callerUsage.callerId, ownedCallerIds));
         await tx.delete(db.callers).where(inArray(db.callers.id, ownedCallerIds));
       }
-      if (ownedBackendIds.length) {
+      if (ownedBackendIds.length > 0) {
         await tx.delete(db.storageBackends).where(inArray(db.storageBackends.id, ownedBackendIds));
       }
-      if (ownedUserIds.length) {
+      if (ownedUserIds.length > 0) {
         await tx.delete(db.authUsers).where(inArray(db.authUsers.id, ownedUserIds));
       }
     });
@@ -187,7 +217,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       mode: 'proxy_single',
       expiresAt: new Date(Date.now() + 60_000),
     });
-    await lifecycle.markUploading({ fileId: created.fileId, expectedRowVersion: 1 });
+    await lifecycle.markUploading({
+      fileId: created.fileId,
+      expectedRowVersion: 1,
+    });
     await lifecycle.completeAndEnqueueScan({
       fileId: created.fileId,
       expectedRowVersion: 2,
@@ -209,8 +242,14 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
 
     const storage = createControllableStorage();
     storage.seedObject(
-      { bucket: 'quarantine', key: created.objectKey },
-      { etag: 'etag-1', contentLength: 1024 },
+      {
+        bucket: 'quarantine',
+        key: created.objectKey,
+      },
+      {
+        etag: 'etag-1',
+        contentLength: 1024,
+      },
     );
 
     const quarantined = await db.loadFileById(created.fileId);
@@ -262,7 +301,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       mode: 'proxy_single',
       expiresAt: new Date(Date.now() + 60_000),
     });
-    await lifecycle.markUploading({ fileId: created.fileId, expectedRowVersion: 1 });
+    await lifecycle.markUploading({
+      fileId: created.fileId,
+      expectedRowVersion: 1,
+    });
     await lifecycle.completeAndEnqueueScan({
       fileId: created.fileId,
       expectedRowVersion: 2,
@@ -288,8 +330,14 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
 
     const storage = createControllableStorage();
     storage.seedObject(
-      { bucket: 'quarantine', key: created.objectKey },
-      { etag: 'stale-etag', contentLength: 10 },
+      {
+        bucket: 'quarantine',
+        key: created.objectKey,
+      },
+      {
+        etag: 'stale-etag',
+        contentLength: 10,
+      },
     );
 
     await expect(
@@ -323,7 +371,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       mode: 'proxy_single',
       expiresAt: new Date(Date.now() + 60_000),
     });
-    await lifecycle.markUploading({ fileId: created.fileId, expectedRowVersion: 1 });
+    await lifecycle.markUploading({
+      fileId: created.fileId,
+      expectedRowVersion: 1,
+    });
     await lifecycle.completeAndEnqueueScan({
       fileId: created.fileId,
       expectedRowVersion: 2,
@@ -351,7 +402,7 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
     const { db, lifecycle } = await loadModules();
     const { callerId, backendId } = await seedTenant(db);
     const results = await Promise.allSettled(
-      [1, 2].map((index) =>
+      [1, 2].map(async (index) =>
         lifecycle.createFileWithUploadSession({
           callerId,
           storageBackendId: backendId,
@@ -373,7 +424,11 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .select()
       .from(db.callerUsage)
       .where(eq(db.callerUsage.callerId, callerId));
-    expect(usage).toMatchObject({ bytesReserved: 6_000_000, bytesUsed: 0, fileCount: 0 });
+    expect(usage).toMatchObject({
+      bytesReserved: 6_000_000,
+      bytesUsed: 0,
+      fileCount: 0,
+    });
     const admitted = await db.db.select().from(db.files).where(eq(db.files.callerId, callerId));
     expect(admitted).toHaveLength(1);
   });
@@ -391,7 +446,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       mode: 'proxy_single',
       expiresAt: new Date(Date.now() + 60_000),
     });
-    await lifecycle.markUploading({ fileId: created.fileId, expectedRowVersion: 1 });
+    await lifecycle.markUploading({
+      fileId: created.fileId,
+      expectedRowVersion: 1,
+    });
     await expect(
       lifecycle.completeAndEnqueueScan({
         fileId: created.fileId,
@@ -407,9 +465,17 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .select()
       .from(db.callerUsage)
       .where(eq(db.callerUsage.callerId, callerId));
-    expect(usage).toMatchObject({ bytesReserved: 8, bytesUsed: 0, fileCount: 0 });
+    expect(usage).toMatchObject({
+      bytesReserved: 8,
+      bytesUsed: 0,
+      fileCount: 0,
+    });
     const [file] = await db.db.select().from(db.files).where(eq(db.files.id, created.fileId));
-    expect(file).toMatchObject({ status: 'uploading', rowVersion: 2, uploadedAt: null });
+    expect(file).toMatchObject({
+      status: 'uploading',
+      rowVersion: 2,
+      uploadedAt: null,
+    });
     const jobs = await db.db
       .select()
       .from(db.scanJobs)
@@ -450,7 +516,11 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .from(db.callerUsage)
       .where(eq(db.callerUsage.callerId, callerId))
       .limit(1);
-    expect(released[0]).toMatchObject({ bytesReserved: 0, bytesUsed: 0, fileCount: 0 });
+    expect(released[0]).toMatchObject({
+      bytesReserved: 0,
+      bytesUsed: 0,
+      fileCount: 0,
+    });
     await expect(
       lifecycle.abortFile({
         fileId: created.fileId,
@@ -507,7 +577,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       mode: 'proxy_single',
       expiresAt: new Date(Date.now() + 60_000),
     });
-    await lifecycle.markUploading({ fileId: created.fileId, expectedRowVersion: 1 });
+    await lifecycle.markUploading({
+      fileId: created.fileId,
+      expectedRowVersion: 1,
+    });
     await lifecycle.completeAndEnqueueScan({
       fileId: created.fileId,
       expectedRowVersion: 2,
@@ -564,7 +637,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       mode: 'proxy_single',
       expiresAt: new Date(Date.now() + 60_000),
     });
-    await lifecycle.markUploading({ fileId: created.fileId, expectedRowVersion: 1 });
+    await lifecycle.markUploading({
+      fileId: created.fileId,
+      expectedRowVersion: 1,
+    });
     await lifecycle.completeAndEnqueueScan({
       fileId: created.fileId,
       expectedRowVersion: 2,
@@ -590,8 +666,14 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
 
     const storage = createControllableStorage();
     storage.seedObject(
-      { bucket: 'quarantine', key: created.objectKey },
-      { etag: 'e', contentLength: 2 },
+      {
+        bucket: 'quarantine',
+        key: created.objectKey,
+      },
+      {
+        etag: 'e',
+        contentLength: 2,
+      },
     );
     await lifecycle.applyScanVerdict({
       fileId: created.fileId,
@@ -660,7 +742,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
     await expect(lifecycle.purgeFile(purge)).rejects.toThrow('FILE_TRANSITION_INVALID');
     await db.db
       .update(db.files)
-      .set({ retainUntil: new Date(0), legalHold: true })
+      .set({
+        retainUntil: new Date(0),
+        legalHold: true,
+      })
       .where(eq(db.files.id, created.fileId));
     await expect(lifecycle.purgeFile(purge)).rejects.toThrow('FILE_TRANSITION_INVALID');
     expect(storage.deletes).toHaveLength(0);
@@ -668,9 +753,17 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .select()
       .from(db.callerUsage)
       .where(eq(db.callerUsage.callerId, callerId));
-    expect(usage).toMatchObject({ bytesUsed: 32, bytesReserved: 0, fileCount: 1 });
+    expect(usage).toMatchObject({
+      bytesUsed: 32,
+      bytesReserved: 0,
+      fileCount: 1,
+    });
     const [file] = await db.db.select().from(db.files).where(eq(db.files.id, created.fileId));
-    expect(file).toMatchObject({ status: 'clean', deletedAt: null, purgedAt: null });
+    expect(file).toMatchObject({
+      status: 'clean',
+      deletedAt: null,
+      purgedAt: null,
+    });
   });
 
   test('physical deletion failure retains quota and retry releases it exactly once', async () => {
@@ -681,8 +774,14 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .set({ retainUntil: new Date(0) })
       .where(eq(db.files.id, created.fileId));
     storage.seedObject(
-      { bucket: 'forensic', key: created.objectKey },
-      { etag: 'audit-etag', contentLength: 32 },
+      {
+        bucket: 'forensic',
+        key: created.objectKey,
+      },
+      {
+        etag: 'audit-etag',
+        contentLength: 32,
+      },
     );
     const purge = {
       fileId: created.fileId,
@@ -703,7 +802,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .select()
       .from(db.callerUsage)
       .where(eq(db.callerUsage.callerId, callerId));
-    expect(charged).toMatchObject({ bytesUsed: 32, fileCount: 1 });
+    expect(charged).toMatchObject({
+      bytesUsed: 32,
+      fileCount: 1,
+    });
     const retry = {
       ...purge,
       expectedStatus: 'deleted' as const,
@@ -715,7 +817,11 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .select()
       .from(db.callerUsage)
       .where(eq(db.callerUsage.callerId, callerId));
-    expect(usage).toMatchObject({ bytesUsed: 0, bytesReserved: 0, fileCount: 0 });
+    expect(usage).toMatchObject({
+      bytesUsed: 0,
+      bytesReserved: 0,
+      fileCount: 0,
+    });
     const [purged] = await db.db.select().from(db.files).where(eq(db.files.id, created.fileId));
     expect(purged?.purgedAt).toBeInstanceOf(Date);
     expect(purged?.deletedAt).toEqual(failed?.deletedAt);
@@ -732,16 +838,10 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
     'a %s scan lease cannot promote a file',
     async (loss) => {
       const { db, lifecycle, created, storage, verdict } = await scanningFixture();
-      await db.db
-        .update(db.scanJobs)
-        .set(
-          loss === 'replaced'
-            ? { leaseToken: crypto.randomUUID() }
-            : loss === 'expired'
-              ? { leaseExpiresAt: new Date(0) }
-              : { status: 'cancelled' },
-        )
-        .where(eq(db.scanJobs.id, verdict.scanJobId));
+      const expiredLease =
+        loss === 'expired' ? { leaseExpiresAt: new Date(0) } : { status: 'cancelled' as const };
+      const update = loss === 'replaced' ? { leaseToken: crypto.randomUUID() } : expiredLease;
+      await db.db.update(db.scanJobs).set(update).where(eq(db.scanJobs.id, verdict.scanJobId));
       await expect(lifecycle.applyScanVerdict(verdict)).rejects.toThrow('SCAN_LEASE_LOST');
       expect(storage.copies).toHaveLength(0);
       const [file] = await db.db.select().from(db.files).where(eq(db.files.id, created.fileId));
@@ -764,14 +864,17 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       ...storage,
       async copyObject(input: Parameters<typeof storage.copyObject>[0]): Promise<{ etag: string }> {
         const copied = await storage.copyObject(input);
-        await new Promise<void>((resolve) =>
-          setTimeout(resolve, Math.max(0, expiresAt.getTime() - Date.now()) + 25),
-        );
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, Math.max(0, expiresAt.getTime() - Date.now()) + 25);
+        });
         return copied;
       },
     };
     await expect(
-      lifecycle.applyScanVerdict({ ...verdict, storage: delayedStorage }),
+      lifecycle.applyScanVerdict({
+        ...verdict,
+        storage: delayedStorage,
+      }),
     ).rejects.toThrow('SCAN_LEASE_LOST');
     expect(storage.copies).toHaveLength(1);
     const [file] = await db.db.select().from(db.files).where(eq(db.files.id, created.fileId));

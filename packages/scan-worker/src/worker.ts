@@ -3,11 +3,11 @@ import {
   completeScanJob,
   failScanJob,
   heartbeatScanJob,
-  reclaimExpiredScanLeases,
   loadFileById,
   loadScanCallerPolicy,
   loadStorageBackend,
   markScanJobRunning,
+  reclaimExpiredScanLeases,
 } from '@open-fms/database';
 import { applyScanVerdict, markScanning } from '@open-fms/lifecycle';
 import { createStorageAdapter } from '@open-fms/storage';
@@ -29,7 +29,11 @@ export type ScanWorkerConfig = {
     secretAccessKey: string;
     sessionToken?: string | undefined;
   };
-  clamAv: { host: string; port: number; timeoutMs: number };
+  clamAv: {
+    host: string;
+    port: number;
+    timeoutMs: number;
+  };
   maxFileBytes: number;
   leaseMs: number;
   jobTimeoutMs: number;
@@ -46,7 +50,12 @@ export async function processNextScanJob(
 ): Promise<ScanOutcome> {
   signal.throwIfAborted();
   const claimed = await claimNextScanJob(config.workerId, config.leaseMs);
-  if (!claimed) return { status: 'skipped', reason: null };
+  if (!claimed) {
+    return {
+      status: 'skipped',
+      reason: null,
+    };
+  }
   const controller = new AbortController();
   const workSignal = AbortSignal.any([
     signal,
@@ -55,7 +64,7 @@ export async function processNextScanJob(
   ]);
   const heartbeatStop = new AbortController();
   const heartbeat = maintainLease(
-    () => heartbeatScanJob(claimed.id, claimed.leaseToken, config.leaseMs),
+    async () => heartbeatScanJob(claimed.id, claimed.leaseToken, config.leaseMs),
     config.leaseMs,
     () => {
       controller.abort();
@@ -63,36 +72,52 @@ export async function processNextScanJob(
     heartbeatStop.signal,
   );
   let storage: ReturnType<typeof createStorageAdapter> | undefined;
-  const destroyStorage = () => {
+  const destroyStorage = (): void => {
     storage?.destroy();
   };
   workSignal.addEventListener('abort', destroyStorage, { once: true });
   let spool: Awaited<ReturnType<typeof spoolObject>> | undefined;
   try {
-    if (!(await markScanJobRunning(claimed.id, claimed.leaseToken)))
+    if (!(await markScanJobRunning(claimed.id, claimed.leaseToken))) {
       throw new Error('SCAN_LEASE_LOST');
+    }
     const file = await loadFileById(claimed.fileId);
     if (
       file &&
       (file.status === 'clean' || file.status === 'infected' || file.status === 'rejected')
     ) {
-      if (!(await completeScanJob(claimed.id, claimed.leaseToken)))
+      if (!(await completeScanJob(claimed.id, claimed.leaseToken))) {
         throw new Error('SCAN_LEASE_LOST');
-      return { status: file.status, reason: 'SCAN_VERDICT_ALREADY_APPLIED' };
+      }
+      return {
+        status: file.status,
+        reason: 'SCAN_VERDICT_ALREADY_APPLIED',
+      };
     }
-    if (!file || !['quarantined', 'scanning'].includes(file.status))
+    if (!file || !['quarantined', 'scanning'].includes(file.status)) {
       throw new Error('SCAN_FILE_STATE_INVALID');
+    }
     const callerPolicy = await loadScanCallerPolicy(file.callerId);
-    if (!callerPolicy) throw new Error('SCAN_CALLER_MISSING');
+    if (!callerPolicy) {
+      throw new Error('SCAN_CALLER_MISSING');
+    }
     const backend = await loadStorageBackend(file.storageBackendId);
-    if (!backend) throw new Error('SCAN_BACKEND_MISSING');
+    if (!backend) {
+      throw new Error('SCAN_BACKEND_MISSING');
+    }
     storage = createStorageAdapter({
-      config: { ...backend, forcePathStyle: backend.kind !== 's3' },
+      config: {
+        ...backend,
+        forcePathStyle: backend.kind !== 's3',
+      },
       credentials: config.storageCredentials,
     });
     let rowVersion = file.rowVersion;
     if (file.status === 'quarantined') {
-      await markScanning({ fileId: file.id, expectedRowVersion: rowVersion });
+      await markScanning({
+        fileId: file.id,
+        expectedRowVersion: rowVersion,
+      });
       rowVersion += 1;
     }
     const sealedEtag = file.sealedEtag;
@@ -100,8 +125,9 @@ export async function processNextScanJob(
       !sealedEtag ||
       file.sizeBytes === null ||
       file.sizeBytes > Math.min(config.maxFileBytes, callerPolicy.maxFileSizeBytes)
-    )
+    ) {
       throw new Error('SCAN_SEAL_INVALID');
+    }
     const object = await storage.getObject({
       bucket: backend.quarantineBucket,
       key: file.objectKey,
@@ -116,8 +142,9 @@ export async function processNextScanJob(
     if (
       spool.sizeBytes !== file.sizeBytes ||
       (file.checksumSha256 && !spool.sha256.equals(file.checksumSha256))
-    )
+    ) {
       throw new Error('SCAN_HASH_MISMATCH');
+    }
     const structure = await checkArchiveFile(
       spool.path,
       spool.prefix,
@@ -139,7 +166,9 @@ export async function processNextScanJob(
         createReadStream(spool.path),
         workSignal,
       );
-      if (clam.status === 'error') throw new Error('SCAN_CLAMAV_ERROR');
+      if (clam.status === 'error') {
+        throw new Error('SCAN_CLAMAV_ERROR');
+      }
       verdict = clam.status;
       reason = clam.signature ?? detected?.mime ?? null;
     }
@@ -165,13 +194,19 @@ export async function processNextScanJob(
         },
         headObject: async (input) => {
           workSignal.throwIfAborted();
-          const result = await activeStorage.headObject({ ...input, abortSignal: workSignal });
+          const result = await activeStorage.headObject({
+            ...input,
+            abortSignal: workSignal,
+          });
           workSignal.throwIfAborted();
           return result;
         },
         deleteObject: async (input) => {
           workSignal.throwIfAborted();
-          await activeStorage.deleteObject({ ...input, abortSignal: workSignal });
+          await activeStorage.deleteObject({
+            ...input,
+            abortSignal: workSignal,
+          });
           workSignal.throwIfAborted();
         },
       },
@@ -181,9 +216,13 @@ export async function processNextScanJob(
       sealedEtag,
       scanPolicyVersion: file.scanPolicyVersion,
     });
-    if (!(await completeScanJob(claimed.id, claimed.leaseToken)))
+    if (!(await completeScanJob(claimed.id, claimed.leaseToken))) {
       throw new Error('SCAN_LEASE_LOST');
-    return { status: verdict, reason };
+    }
+    return {
+      status: verdict,
+      reason,
+    };
   } catch {
     await failScanJob({
       jobId: claimed.id,
@@ -191,7 +230,10 @@ export async function processNextScanJob(
       reason: workSignal.aborted ? 'SCAN_ABORTED' : 'SCAN_FAILED',
       retry: true,
     });
-    return { status: 'failed', reason: 'SCAN_FAILED' };
+    return {
+      status: 'failed',
+      reason: 'SCAN_FAILED',
+    };
   } finally {
     workSignal.removeEventListener('abort', destroyStorage);
     heartbeatStop.abort();

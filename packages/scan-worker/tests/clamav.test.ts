@@ -7,15 +7,17 @@ import { createClamAvClient } from '../src/clamav.ts';
 const servers: Server[] = [];
 const sockets: Socket[] = [];
 afterEach(async () => {
-  for (const socket of sockets.splice(0)) socket.destroy();
+  for (const socket of sockets.splice(0)) {
+    socket.destroy();
+  }
   await Promise.all(
     servers.splice(0).map(
-      (server) =>
-        new Promise<void>((resolve) =>
+      async (server) =>
+        new Promise<void>((resolve) => {
           server.close(() => {
             resolve();
-          }),
-        ),
+          });
+        }),
     ),
   );
 });
@@ -25,9 +27,13 @@ async function service(handle: (socket: Socket) => void): Promise<number> {
     handle(socket);
   });
   servers.push(server);
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
   const address = server.address();
-  if (!address || !(address instanceof Object)) throw new Error('TEST_ADDRESS');
+  if (!address || !(address instanceof Object)) {
+    throw new Error('TEST_ADDRESS');
+  }
   return address.port;
 }
 test('sends null framed INSTREAM with network byte lengths and handles fragmented response', async () => {
@@ -42,10 +48,11 @@ test('sends null framed INSTREAM with network byte lengths and handles fragmente
       }
     });
   });
-  const result = await createClamAvClient({ host: '127.0.0.1', port, timeoutMs: 1000 }).scanStream(
-    Readable.from([Buffer.from('hello')]),
-    new AbortController().signal,
-  );
+  const result = await createClamAvClient({
+    host: '127.0.0.1',
+    port,
+    timeoutMs: 1000,
+  }).scanStream(Readable.from([Buffer.from('hello')]), new AbortController().signal);
   expect(result.status).toBe('clean');
   expect(Buffer.concat(chunks)).toEqual(
     Buffer.concat([
@@ -58,15 +65,19 @@ test('sends null framed INSTREAM with network byte lengths and handles fragmente
 });
 test('fails closed on premature end', async () => {
   const port = await service((socket) => socket.end('stream: OK'));
-  const result = await createClamAvClient({ host: '127.0.0.1', port }).scanStream(
-    Readable.from([]),
-    new AbortController().signal,
-  );
+  const result = await createClamAvClient({
+    host: '127.0.0.1',
+    port,
+  }).scanStream(Readable.from([]), new AbortController().signal);
   expect(result.status).toBe('error');
 });
 test('bounds a silent service by deadline and supports cancellation', async () => {
   const port = await service(() => {});
-  const client = createClamAvClient({ host: '127.0.0.1', port, timeoutMs: 20 });
+  const client = createClamAvClient({
+    host: '127.0.0.1',
+    port,
+    timeoutMs: 20,
+  });
   expect((await client.scanStream(Readable.from([]), new AbortController().signal)).detail).toBe(
     'SCAN_CLAMAV_TIMEOUT',
   );
@@ -82,10 +93,10 @@ test('reports infection and daemon errors', async () => {
   );
   expect(
     (
-      await createClamAvClient({ host: '127.0.0.1', port }).scanStream(
-        Readable.from([]),
-        new AbortController().signal,
-      )
+      await createClamAvClient({
+        host: '127.0.0.1',
+        port,
+      }).scanStream(Readable.from([]), new AbortController().signal)
     ).signature,
   ).toBe('Eicar-Test-Signature');
 });

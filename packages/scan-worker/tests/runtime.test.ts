@@ -13,15 +13,18 @@ test('poll cancellation interrupts idle wait', async () => {
   const controller = new AbortController();
   let calls = 0;
   const running = runWorkerLoop(
-    () => {
+    async () => {
       calls += 1;
       setTimeout(() => {
         controller.abort();
       }, 5);
-      return Promise.resolve({ status: 'skipped' as const, reason: null });
+      return {
+        status: 'skipped' as const,
+        reason: null,
+      };
     },
     controller.signal,
-    60000,
+    60_000,
   );
   await running;
   expect(calls).toBe(1);
@@ -58,7 +61,7 @@ test('heartbeat cancels on lost lease and bounded renewal deadline', async () =>
   let lost = 0;
   const stop = new AbortController();
   await maintainLease(
-    () => Promise.resolve(false),
+    async () => false,
     15,
     () => {
       lost += 1;
@@ -67,7 +70,7 @@ test('heartbeat cancels on lost lease and bounded renewal deadline', async () =>
   );
   expect(lost).toBe(1);
   await maintainLease(
-    () => new Promise<boolean>(() => {}),
+    async () => new Promise<boolean>(() => {}),
     15,
     () => {
       lost += 1;
