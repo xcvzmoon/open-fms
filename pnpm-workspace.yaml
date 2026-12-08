@@ -6,22 +6,22 @@ packages:
 catalogMode: strict
 
 catalog:
-  '@oxlint/plugins': ^1.83.0
-  '@types/node': ^26
-  '@better-auth/api-key': ^1.7.6
-  '@xcvzlabs/env': ^0.1.2
-  better-auth: ^1.7.6
-  file-type: ^22.1.1
-  genbumppush: ^0.0.8
-  h3: ^2.0.1-rc.32
-  typescript: ^6.0.3
+  '@oxlint/plugins': 1.83.0
+  '@types/node': 26.0.0
+  '@better-auth/api-key': 1.7.6
+  '@xcvzlabs/env': 0.1.2
+  better-auth: 1.7.6
+  file-type: 22.1.1
+  genbumppush: 0.0.8
+  h3: 2.0.1-rc.32
+  typescript: 6.0.3
   unemail: 0.7.0
-  uuid: ^14.0.2
-  valibot: ^1.5.0
+  uuid: 14.0.2
+  valibot: 1.5.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plus: 1.9.0
   yauzl: 3.4.0
-  '@types/yauzl': ^3.4.0
+  '@types/yauzl': 3.4.0
 
 catalogs:
   api:
@@ -29,7 +29,7 @@ catalogs:
   database:
     drizzle-orm: 1.0.0-rc.5-5935859
     drizzle-kit: 1.0.0-rc.5-5935859
-    postgres: ^3.4.9
+    postgres: 3.4.9
   otel:
     '@opentelemetry/exporter-trace-otlp-http': 0.222.0
     '@opentelemetry/sdk-node': 0.222.0
