@@ -1,82 +1,756 @@
 {
-  "version": "8",
+  "type": "base",
+  "version": "10",
   "dialect": "postgres",
   "id": "824c9920-589c-414c-a9fd-41d3e53ec040",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "audit_events"],
+      "writes": [
+        "s|tbl|fms.audit_events",
+        "n|tbl|fms.audit_events",
+        "e|tbl|fms.audit_events",
+        "n|rel|fms.audit_events",
+        "n|type|fms.audit_events",
+        "n|rel|fms.audit_events_pkey"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "caller_credentials"],
+      "writes": [
+        "s|tbl|fms.caller_credentials",
+        "n|tbl|fms.caller_credentials",
+        "e|tbl|fms.caller_credentials",
+        "n|rel|fms.caller_credentials",
+        "n|type|fms.caller_credentials",
+        "n|rel|fms.caller_credentials_pkey",
+        "n|rel|fms.caller_credentials_key_id_key"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "caller_usage"],
+      "writes": [
+        "s|tbl|fms.caller_usage",
+        "n|tbl|fms.caller_usage",
+        "e|tbl|fms.caller_usage",
+        "n|rel|fms.caller_usage",
+        "n|type|fms.caller_usage",
+        "n|rel|fms.caller_usage_pkey"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "callers"],
+      "writes": [
+        "s|tbl|fms.callers",
+        "n|tbl|fms.callers",
+        "e|tbl|fms.callers",
+        "n|rel|fms.callers",
+        "n|type|fms.callers",
+        "n|rel|fms.callers_pkey",
+        "n|rel|fms.callers_name_key"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "files"],
+      "writes": [
+        "s|tbl|fms.files",
+        "n|tbl|fms.files",
+        "e|tbl|fms.files",
+        "n|rel|fms.files",
+        "n|type|fms.files",
+        "n|rel|fms.files_pkey"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "scan_jobs"],
+      "writes": [
+        "s|tbl|fms.scan_jobs",
+        "n|tbl|fms.scan_jobs",
+        "e|tbl|fms.scan_jobs",
+        "n|rel|fms.scan_jobs",
+        "n|type|fms.scan_jobs",
+        "n|rel|fms.scan_jobs_pkey"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "scan_results"],
+      "writes": [
+        "s|tbl|fms.scan_results",
+        "n|tbl|fms.scan_results",
+        "e|tbl|fms.scan_results",
+        "n|rel|fms.scan_results",
+        "n|type|fms.scan_results",
+        "n|rel|fms.scan_results_pkey",
+        "n|rel|fms.scan_results_scan_job_id_uq"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "service_settings"],
+      "writes": [
+        "s|tbl|fms.service_settings",
+        "n|tbl|fms.service_settings",
+        "e|tbl|fms.service_settings",
+        "n|rel|fms.service_settings",
+        "n|type|fms.service_settings",
+        "n|rel|fms.service_settings_pkey"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "setup_codes"],
+      "writes": [
+        "s|tbl|fms.setup_codes",
+        "n|tbl|fms.setup_codes",
+        "e|tbl|fms.setup_codes",
+        "n|rel|fms.setup_codes",
+        "n|type|fms.setup_codes",
+        "n|rel|fms.setup_codes_pkey"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "storage_backends"],
+      "writes": [
+        "s|tbl|fms.storage_backends",
+        "n|tbl|fms.storage_backends",
+        "e|tbl|fms.storage_backends",
+        "n|rel|fms.storage_backends",
+        "n|type|fms.storage_backends",
+        "n|rel|fms.storage_backends_pkey",
+        "n|rel|fms.storage_backends_name_key"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "upload_parts"],
+      "writes": [
+        "s|tbl|fms.upload_parts",
+        "n|tbl|fms.upload_parts",
+        "e|tbl|fms.upload_parts",
+        "n|rel|fms.upload_parts",
+        "n|type|fms.upload_parts",
+        "n|rel|fms.upload_parts_pkey",
+        "n|rel|fms.upload_parts_session_part_uq"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fms", "upload_sessions"],
+      "writes": [
+        "s|tbl|fms.upload_sessions",
+        "n|tbl|fms.upload_sessions",
+        "e|tbl|fms.upload_sessions",
+        "n|rel|fms.upload_sessions",
+        "n|type|fms.upload_sessions",
+        "n|rel|fms.upload_sessions_pkey",
+        "n|rel|fms.upload_sessions_file_id_uq"
+      ],
+      "reads": ["n|sch|fms"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "audit_events", "audit_events_occurred_at_idx"],
+      "writes": [
+        "s|idx|fms.audit_events_occurred_at_idx",
+        "n|idx|fms.audit_events_occurred_at_idx",
+        "e|idx|fms.audit_events_occurred_at_idx",
+        "n|rel|fms.audit_events_occurred_at_idx"
+      ],
+      "reads": ["n|tbl|fms.audit_events", "n|sch|fms", "n|col|fms.audit_events.occurred_at"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "audit_events", "audit_events_actor_idx"],
+      "writes": [
+        "s|idx|fms.audit_events_actor_idx",
+        "n|idx|fms.audit_events_actor_idx",
+        "e|idx|fms.audit_events_actor_idx",
+        "n|rel|fms.audit_events_actor_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.audit_events",
+        "n|sch|fms",
+        "n|col|fms.audit_events.actor_type",
+        "n|col|fms.audit_events.actor_id",
+        "n|col|fms.audit_events.occurred_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "audit_events", "audit_events_target_idx"],
+      "writes": [
+        "s|idx|fms.audit_events_target_idx",
+        "n|idx|fms.audit_events_target_idx",
+        "e|idx|fms.audit_events_target_idx",
+        "n|rel|fms.audit_events_target_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.audit_events",
+        "n|sch|fms",
+        "n|col|fms.audit_events.target_type",
+        "n|col|fms.audit_events.target_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "audit_events", "audit_events_caller_occurred_at_idx"],
+      "writes": [
+        "s|idx|fms.audit_events_caller_occurred_at_idx",
+        "n|idx|fms.audit_events_caller_occurred_at_idx",
+        "e|idx|fms.audit_events_caller_occurred_at_idx",
+        "n|rel|fms.audit_events_caller_occurred_at_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.audit_events",
+        "n|sch|fms",
+        "n|col|fms.audit_events.caller_id",
+        "n|col|fms.audit_events.occurred_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "audit_events", "audit_events_action_idx"],
+      "writes": [
+        "s|idx|fms.audit_events_action_idx",
+        "n|idx|fms.audit_events_action_idx",
+        "e|idx|fms.audit_events_action_idx",
+        "n|rel|fms.audit_events_action_idx"
+      ],
+      "reads": ["n|tbl|fms.audit_events", "n|sch|fms", "n|col|fms.audit_events.action"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "caller_credentials", "caller_credentials_caller_id_idx"],
+      "writes": [
+        "s|idx|fms.caller_credentials_caller_id_idx",
+        "n|idx|fms.caller_credentials_caller_id_idx",
+        "e|idx|fms.caller_credentials_caller_id_idx",
+        "n|rel|fms.caller_credentials_caller_id_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.caller_credentials",
+        "n|sch|fms",
+        "n|col|fms.caller_credentials.caller_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "caller_usage", "caller_usage_bytes_used_idx"],
+      "writes": [
+        "s|idx|fms.caller_usage_bytes_used_idx",
+        "n|idx|fms.caller_usage_bytes_used_idx",
+        "e|idx|fms.caller_usage_bytes_used_idx",
+        "n|rel|fms.caller_usage_bytes_used_idx"
+      ],
+      "reads": ["n|tbl|fms.caller_usage", "n|sch|fms", "n|col|fms.caller_usage.bytes_used"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "callers", "callers_status_idx"],
+      "writes": [
+        "s|idx|fms.callers_status_idx",
+        "n|idx|fms.callers_status_idx",
+        "e|idx|fms.callers_status_idx",
+        "n|rel|fms.callers_status_idx"
+      ],
+      "reads": ["n|tbl|fms.callers", "n|sch|fms", "n|col|fms.callers.status"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "files", "files_caller_status_idx"],
+      "writes": [
+        "s|idx|fms.files_caller_status_idx",
+        "n|idx|fms.files_caller_status_idx",
+        "e|idx|fms.files_caller_status_idx",
+        "n|rel|fms.files_caller_status_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.files",
+        "n|sch|fms",
+        "n|col|fms.files.caller_id",
+        "n|col|fms.files.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "files", "files_status_purge_after_idx"],
+      "writes": [
+        "s|idx|fms.files_status_purge_after_idx",
+        "n|idx|fms.files_status_purge_after_idx",
+        "e|idx|fms.files_status_purge_after_idx",
+        "n|rel|fms.files_status_purge_after_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.files",
+        "n|sch|fms",
+        "n|col|fms.files.status",
+        "n|col|fms.files.purge_after"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "files", "files_storage_backend_id_idx"],
+      "writes": [
+        "s|idx|fms.files_storage_backend_id_idx",
+        "n|idx|fms.files_storage_backend_id_idx",
+        "e|idx|fms.files_storage_backend_id_idx",
+        "n|rel|fms.files_storage_backend_id_idx"
+      ],
+      "reads": ["n|tbl|fms.files", "n|sch|fms", "n|col|fms.files.storage_backend_id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "files", "files_object_key_idx"],
+      "writes": [
+        "s|idx|fms.files_object_key_idx",
+        "n|idx|fms.files_object_key_idx",
+        "e|idx|fms.files_object_key_idx",
+        "n|rel|fms.files_object_key_idx"
+      ],
+      "reads": ["n|tbl|fms.files", "n|sch|fms", "n|col|fms.files.object_key"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "scan_jobs", "scan_jobs_status_available_at_idx"],
+      "writes": [
+        "s|idx|fms.scan_jobs_status_available_at_idx",
+        "n|idx|fms.scan_jobs_status_available_at_idx",
+        "e|idx|fms.scan_jobs_status_available_at_idx",
+        "n|rel|fms.scan_jobs_status_available_at_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.scan_jobs",
+        "n|sch|fms",
+        "n|col|fms.scan_jobs.status",
+        "n|col|fms.scan_jobs.available_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "scan_jobs", "scan_jobs_file_id_idx"],
+      "writes": [
+        "s|idx|fms.scan_jobs_file_id_idx",
+        "n|idx|fms.scan_jobs_file_id_idx",
+        "e|idx|fms.scan_jobs_file_id_idx",
+        "n|rel|fms.scan_jobs_file_id_idx"
+      ],
+      "reads": ["n|tbl|fms.scan_jobs", "n|sch|fms", "n|col|fms.scan_jobs.file_id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "scan_jobs", "scan_jobs_lease_expires_at_idx"],
+      "writes": [
+        "s|idx|fms.scan_jobs_lease_expires_at_idx",
+        "n|idx|fms.scan_jobs_lease_expires_at_idx",
+        "e|idx|fms.scan_jobs_lease_expires_at_idx",
+        "n|rel|fms.scan_jobs_lease_expires_at_idx"
+      ],
+      "reads": ["n|tbl|fms.scan_jobs", "n|sch|fms", "n|col|fms.scan_jobs.lease_expires_at"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "scan_results", "scan_results_file_id_idx"],
+      "writes": [
+        "s|idx|fms.scan_results_file_id_idx",
+        "n|idx|fms.scan_results_file_id_idx",
+        "e|idx|fms.scan_results_file_id_idx",
+        "n|rel|fms.scan_results_file_id_idx"
+      ],
+      "reads": ["n|tbl|fms.scan_results", "n|sch|fms", "n|col|fms.scan_results.file_id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "scan_results", "scan_results_verdict_scanned_at_idx"],
+      "writes": [
+        "s|idx|fms.scan_results_verdict_scanned_at_idx",
+        "n|idx|fms.scan_results_verdict_scanned_at_idx",
+        "e|idx|fms.scan_results_verdict_scanned_at_idx",
+        "n|rel|fms.scan_results_verdict_scanned_at_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.scan_results",
+        "n|sch|fms",
+        "n|col|fms.scan_results.verdict",
+        "n|col|fms.scan_results.scanned_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "setup_codes", "setup_codes_caller_id_idx"],
+      "writes": [
+        "s|idx|fms.setup_codes_caller_id_idx",
+        "n|idx|fms.setup_codes_caller_id_idx",
+        "e|idx|fms.setup_codes_caller_id_idx",
+        "n|rel|fms.setup_codes_caller_id_idx"
+      ],
+      "reads": ["n|tbl|fms.setup_codes", "n|sch|fms", "n|col|fms.setup_codes.caller_id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "storage_backends", "storage_backends_status_idx"],
+      "writes": [
+        "s|idx|fms.storage_backends_status_idx",
+        "n|idx|fms.storage_backends_status_idx",
+        "e|idx|fms.storage_backends_status_idx",
+        "n|rel|fms.storage_backends_status_idx"
+      ],
+      "reads": ["n|tbl|fms.storage_backends", "n|sch|fms", "n|col|fms.storage_backends.status"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "upload_parts", "upload_parts_session_idx"],
+      "writes": [
+        "s|idx|fms.upload_parts_session_idx",
+        "n|idx|fms.upload_parts_session_idx",
+        "e|idx|fms.upload_parts_session_idx",
+        "n|rel|fms.upload_parts_session_idx"
+      ],
+      "reads": ["n|tbl|fms.upload_parts", "n|sch|fms", "n|col|fms.upload_parts.upload_session_id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fms", "upload_sessions", "upload_sessions_caller_status_idx"],
+      "writes": [
+        "s|idx|fms.upload_sessions_caller_status_idx",
+        "n|idx|fms.upload_sessions_caller_status_idx",
+        "e|idx|fms.upload_sessions_caller_status_idx",
+        "n|rel|fms.upload_sessions_caller_status_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.upload_sessions",
+        "n|sch|fms",
+        "n|col|fms.upload_sessions.caller_id",
+        "n|col|fms.upload_sessions.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "fms",
+        "upload_sessions",
+        "upload_sessions_status_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|fms.upload_sessions_status_expires_at_idx",
+        "n|idx|fms.upload_sessions_status_expires_at_idx",
+        "e|idx|fms.upload_sessions_status_expires_at_idx",
+        "n|rel|fms.upload_sessions_status_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|fms.upload_sessions",
+        "n|sch|fms",
+        "n|col|fms.upload_sessions.status",
+        "n|col|fms.upload_sessions.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "caller_credentials"],
+      "writes": [
+        "s|fk|fms.caller_credentials.caller_credentials_caller_id_callers_id_fkey",
+        "n|fk|fms.caller_credentials.caller_credentials_caller_id_callers_id_fkey",
+        "e|fk|fms.caller_credentials.caller_credentials_caller_id_callers_id_fkey",
+        "n|con|fms.caller_credentials.caller_credentials_caller_id_callers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.caller_credentials",
+        "n|sch|fms",
+        "n|tbl|fms.callers",
+        "n|sch|fms",
+        "n|col|fms.caller_credentials.caller_id",
+        "n|col|fms.callers.id",
+        "e|uniqueness|fms.callers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "caller_usage"],
+      "writes": [
+        "s|fk|fms.caller_usage.caller_usage_caller_id_callers_id_fkey",
+        "n|fk|fms.caller_usage.caller_usage_caller_id_callers_id_fkey",
+        "e|fk|fms.caller_usage.caller_usage_caller_id_callers_id_fkey",
+        "n|con|fms.caller_usage.caller_usage_caller_id_callers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.caller_usage",
+        "n|sch|fms",
+        "n|tbl|fms.callers",
+        "n|sch|fms",
+        "n|col|fms.caller_usage.caller_id",
+        "n|col|fms.callers.id",
+        "e|uniqueness|fms.callers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "files"],
+      "writes": [
+        "s|fk|fms.files.files_caller_id_callers_id_fkey",
+        "n|fk|fms.files.files_caller_id_callers_id_fkey",
+        "e|fk|fms.files.files_caller_id_callers_id_fkey",
+        "n|con|fms.files.files_caller_id_callers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.files",
+        "n|sch|fms",
+        "n|tbl|fms.callers",
+        "n|sch|fms",
+        "n|col|fms.files.caller_id",
+        "n|col|fms.callers.id",
+        "e|uniqueness|fms.callers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "files"],
+      "writes": [
+        "s|fk|fms.files.files_storage_backend_id_storage_backends_id_fkey",
+        "n|fk|fms.files.files_storage_backend_id_storage_backends_id_fkey",
+        "e|fk|fms.files.files_storage_backend_id_storage_backends_id_fkey",
+        "n|con|fms.files.files_storage_backend_id_storage_backends_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.files",
+        "n|sch|fms",
+        "n|tbl|fms.storage_backends",
+        "n|sch|fms",
+        "n|col|fms.files.storage_backend_id",
+        "n|col|fms.storage_backends.id",
+        "e|uniqueness|fms.storage_backends.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "scan_jobs"],
+      "writes": [
+        "s|fk|fms.scan_jobs.scan_jobs_file_id_files_id_fkey",
+        "n|fk|fms.scan_jobs.scan_jobs_file_id_files_id_fkey",
+        "e|fk|fms.scan_jobs.scan_jobs_file_id_files_id_fkey",
+        "n|con|fms.scan_jobs.scan_jobs_file_id_files_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.scan_jobs",
+        "n|sch|fms",
+        "n|tbl|fms.files",
+        "n|sch|fms",
+        "n|col|fms.scan_jobs.file_id",
+        "n|col|fms.files.id",
+        "e|uniqueness|fms.files.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "scan_results"],
+      "writes": [
+        "s|fk|fms.scan_results.scan_results_scan_job_id_scan_jobs_id_fkey",
+        "n|fk|fms.scan_results.scan_results_scan_job_id_scan_jobs_id_fkey",
+        "e|fk|fms.scan_results.scan_results_scan_job_id_scan_jobs_id_fkey",
+        "n|con|fms.scan_results.scan_results_scan_job_id_scan_jobs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.scan_results",
+        "n|sch|fms",
+        "n|tbl|fms.scan_jobs",
+        "n|sch|fms",
+        "n|col|fms.scan_results.scan_job_id",
+        "n|col|fms.scan_jobs.id",
+        "e|uniqueness|fms.scan_jobs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "scan_results"],
+      "writes": [
+        "s|fk|fms.scan_results.scan_results_file_id_files_id_fkey",
+        "n|fk|fms.scan_results.scan_results_file_id_files_id_fkey",
+        "e|fk|fms.scan_results.scan_results_file_id_files_id_fkey",
+        "n|con|fms.scan_results.scan_results_file_id_files_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.scan_results",
+        "n|sch|fms",
+        "n|tbl|fms.files",
+        "n|sch|fms",
+        "n|col|fms.scan_results.file_id",
+        "n|col|fms.files.id",
+        "e|uniqueness|fms.files.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "setup_codes"],
+      "writes": [
+        "s|fk|fms.setup_codes.setup_codes_caller_id_callers_id_fkey",
+        "n|fk|fms.setup_codes.setup_codes_caller_id_callers_id_fkey",
+        "e|fk|fms.setup_codes.setup_codes_caller_id_callers_id_fkey",
+        "n|con|fms.setup_codes.setup_codes_caller_id_callers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.setup_codes",
+        "n|sch|fms",
+        "n|tbl|fms.callers",
+        "n|sch|fms",
+        "n|col|fms.setup_codes.caller_id",
+        "n|col|fms.callers.id",
+        "e|uniqueness|fms.callers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "upload_parts"],
+      "writes": [
+        "s|fk|fms.upload_parts.upload_parts_upload_session_id_upload_sessions_id_fkey",
+        "n|fk|fms.upload_parts.upload_parts_upload_session_id_upload_sessions_id_fkey",
+        "e|fk|fms.upload_parts.upload_parts_upload_session_id_upload_sessions_id_fkey",
+        "n|con|fms.upload_parts.upload_parts_upload_session_id_upload_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.upload_parts",
+        "n|sch|fms",
+        "n|tbl|fms.upload_sessions",
+        "n|sch|fms",
+        "n|col|fms.upload_parts.upload_session_id",
+        "n|col|fms.upload_sessions.id",
+        "e|uniqueness|fms.upload_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "upload_sessions"],
+      "writes": [
+        "s|fk|fms.upload_sessions.upload_sessions_file_id_files_id_fkey",
+        "n|fk|fms.upload_sessions.upload_sessions_file_id_files_id_fkey",
+        "e|fk|fms.upload_sessions.upload_sessions_file_id_files_id_fkey",
+        "n|con|fms.upload_sessions.upload_sessions_file_id_files_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.upload_sessions",
+        "n|sch|fms",
+        "n|tbl|fms.files",
+        "n|sch|fms",
+        "n|col|fms.upload_sessions.file_id",
+        "n|col|fms.files.id",
+        "e|uniqueness|fms.files.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fms", "upload_sessions"],
+      "writes": [
+        "s|fk|fms.upload_sessions.upload_sessions_caller_id_callers_id_fkey",
+        "n|fk|fms.upload_sessions.upload_sessions_caller_id_callers_id_fkey",
+        "e|fk|fms.upload_sessions.upload_sessions_caller_id_callers_id_fkey",
+        "n|con|fms.upload_sessions.upload_sessions_caller_id_callers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|fms.upload_sessions",
+        "n|sch|fms",
+        "n|tbl|fms.callers",
+        "n|sch|fms",
+        "n|col|fms.upload_sessions.caller_id",
+        "n|col|fms.callers.id",
+        "e|uniqueness|fms.callers.id"
+      ]
+    }
+  ],
   "ddl": [
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "audit_events",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "caller_credentials",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "caller_usage",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "callers",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "files",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "scan_jobs",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "scan_results",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "service_settings",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "setup_codes",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "storage_backends",
-      "entityType": "tables",
-      "schema": "fms"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "fms",
       "name": "upload_parts",
-      "entityType": "tables",
-      "schema": "fms"
-    },
-    {
       "isRlsEnabled": false,
-      "name": "upload_sessions",
-      "entityType": "tables",
-      "schema": "fms"
+      "entityType": "tables"
     },
     {
+      "schema": "fms",
+      "name": "upload_sessions",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -84,12 +758,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "occurred_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -97,142 +771,51 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "occurred_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "audit_events",
       "name": "actor_type",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "uuid",
+      "type": "text",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
       "name": "actor_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "text",
+      "type": "uuid",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
       "name": "actor_key_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
       "type": "text",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
       "name": "action",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "target_type",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "target_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "caller_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "request_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ip_address",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "user_agent",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -240,12 +823,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "outcome",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "target_type",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -253,12 +836,103 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "reason",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "target_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "caller_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "request_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "ip_address",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "user_agent",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "outcome",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "reason",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "metadata",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -266,25 +940,12 @@
       "default": "'{}'",
       "generated": null,
       "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -292,12 +953,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "caller_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "caller_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "label",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -305,12 +979,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "label",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "kind",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -318,25 +992,12 @@
       "default": "'standard'",
       "generated": null,
       "identity": null,
-      "name": "kind",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "key_prefix",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -344,12 +1005,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "key_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "key_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "secret_hash",
       "type": "bytea",
       "typeSchema": null,
       "notNull": true,
@@ -357,12 +1031,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "secret_hash",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "pepper_version",
       "type": "smallint",
       "typeSchema": null,
       "notNull": true,
@@ -370,25 +1044,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "pepper_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 1,
-      "default": "'{}'",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "scopes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -396,12 +1057,12 @@
       "default": "'{}'",
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "allowed_cidrs",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -409,12 +1070,25 @@
       "default": "'{}'",
       "generated": null,
       "identity": null,
-      "name": "allowed_types",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "allowed_types",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "max_file_size_bytes",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -422,12 +1096,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "max_file_size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "rate_limit_per_sec",
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
@@ -435,12 +1109,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "rate_limit_per_sec",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "expires_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -448,12 +1122,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "expires_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "revoked_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -461,12 +1135,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "revoked_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "revoked_reason",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -474,12 +1148,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "revoked_reason",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "last_used_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -487,38 +1161,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "last_used_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "created_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "updated_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": false,
@@ -526,25 +1187,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "deleted_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
-      "type": "timestamp(3) with time zone",
+      "type": "uuid",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
-      "default": "now()",
+      "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -552,12 +1213,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -565,12 +1239,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_usage",
+      "name": "caller_id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -578,25 +1252,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "caller_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
+      "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "caller_usage",
       "name": "bytes_reserved",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -604,12 +1265,12 @@
       "default": "0",
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_usage",
       "name": "bytes_used",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -617,12 +1278,25 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "file_count",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_usage",
+      "name": "file_count",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_usage",
+      "name": "row_version",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -630,25 +1304,12 @@
       "default": "1",
       "generated": null,
       "identity": null,
-      "name": "row_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "caller_usage",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -656,12 +1317,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "caller_usage",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "caller_usage",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -669,12 +1343,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "caller_usage"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -682,12 +1356,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "name",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -695,12 +1369,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "kind",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -708,12 +1382,12 @@
       "default": "'app'",
       "generated": null,
       "identity": null,
-      "name": "kind",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "status",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -721,12 +1395,12 @@
       "default": "'active'",
       "generated": null,
       "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "signup_source",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -734,12 +1408,12 @@
       "default": "'admin'",
       "generated": null,
       "identity": null,
-      "name": "signup_source",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "owner_email",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -747,12 +1421,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "owner_email",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "owner_verified_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -760,12 +1434,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "owner_verified_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "max_file_size_bytes",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -773,12 +1447,12 @@
       "default": "1073741824",
       "generated": null,
       "identity": null,
-      "name": "max_file_size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "allowed_content_types",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -786,259 +1460,12 @@
       "default": "'{}'",
       "generated": null,
       "identity": null,
-      "name": "allowed_content_types",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "columns"
     },
     {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "callers",
       "name": "quota_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "rate_limit_per_sec",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
-      "name": "allow_direct_upload",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
-      "name": "allow_direct_download",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "retention_days",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "created_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "updated_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "deleted_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "callers"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "caller_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "storage_backend_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "owner_ref",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "object_key",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "original_filename",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "declared_content_type",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "detected_content_type",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -1046,12 +1473,259 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "rate_limit_per_sec",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "allow_direct_upload",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "allow_direct_download",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "retention_days",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "created_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "updated_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "deleted_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "callers",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "caller_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "storage_backend_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "owner_ref",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "object_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "original_filename",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "declared_content_type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "detected_content_type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "size_bytes",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "checksum_sha256",
       "type": "bytea",
       "typeSchema": null,
       "notNull": false,
@@ -1059,25 +1733,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "checksum_sha256",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "files",
       "name": "etag",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1085,12 +1746,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "sealed_etag",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "sealed_etag",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "status",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1098,25 +1772,12 @@
       "default": "'initiated'",
       "generated": null,
       "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "files",
       "name": "status_reason",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1124,12 +1785,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
       "name": "scan_policy_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1137,12 +1798,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "idempotency_key",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "idempotency_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "metadata",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -1150,12 +1824,12 @@
       "default": "'{}'",
       "generated": null,
       "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "legal_hold",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -1163,12 +1837,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "legal_hold",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "retain_until",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1176,12 +1850,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "retain_until",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "row_version",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1189,25 +1863,12 @@
       "default": "1",
       "generated": null,
       "identity": null,
-      "name": "row_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "files",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1215,12 +1876,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1228,25 +1902,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "files",
       "name": "uploaded_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1254,12 +1915,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
       "name": "scanned_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1267,12 +1928,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
       "name": "promoted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1280,25 +1941,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
       "name": "purge_after",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "files"
-    },
-    {
-      "type": "uuid",
+      "type": "timestamp with time zone",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_jobs",
       "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1306,12 +1967,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "file_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "file_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "status",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1319,25 +1993,12 @@
       "default": "'pending'",
       "generated": null,
       "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "scan_jobs",
       "name": "priority",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
-    },
-    {
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1345,12 +2006,25 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "attempt_count",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "attempt_count",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "max_attempts",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1358,38 +2032,12 @@
       "default": "3",
       "generated": null,
       "identity": null,
-      "name": "max_attempts",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "scan_jobs",
       "name": "scan_policy_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "claimed_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1397,12 +2045,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "claimed_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "claimed_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1410,12 +2058,38 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "lease_expires_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "claimed_by",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "lease_expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "available_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1423,25 +2097,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "available_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "scan_jobs",
       "name": "started_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1449,12 +2110,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "finished_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "finished_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "last_error",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1462,12 +2136,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "last_error",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "row_version",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1475,25 +2149,12 @@
       "default": "1",
       "generated": null,
       "identity": null,
-      "name": "row_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "scan_jobs",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1501,12 +2162,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1514,25 +2188,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "scan_results",
       "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1540,12 +2201,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_results",
       "name": "scan_job_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1553,12 +2214,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "file_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "file_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "verdict",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1566,12 +2240,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "verdict",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "size_bytes",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -1579,12 +2253,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "checksum_sha256",
       "type": "bytea",
       "typeSchema": null,
       "notNull": false,
@@ -1592,25 +2266,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "checksum_sha256",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "scan_results",
       "name": "detected_content_type",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1618,12 +2279,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "scan_policy_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "scan_policy_version",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "engine",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1631,12 +2305,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "engine",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "engine_version",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1644,12 +2318,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "engine_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "signatures_updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1657,12 +2331,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "signatures_updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "details",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -1670,12 +2344,12 @@
       "default": "'{}'",
       "generated": null,
       "identity": null,
-      "name": "details",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "scanned_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1683,25 +2357,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "scanned_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "scan_results",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1709,12 +2370,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1722,12 +2396,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "service_settings",
+      "name": "key",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1735,12 +2409,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "key",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "service_settings"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "service_settings",
+      "name": "value",
       "type": "jsonb",
       "typeSchema": null,
       "notNull": true,
@@ -1748,12 +2422,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "value",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "service_settings"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "service_settings",
+      "name": "updated_by",
       "type": "uuid",
       "typeSchema": null,
       "notNull": false,
@@ -1761,12 +2435,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updated_by",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "service_settings"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "service_settings",
+      "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1774,25 +2448,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "service_settings"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "setup_codes",
       "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1800,12 +2461,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "caller_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "setup_codes",
+      "name": "caller_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "setup_codes",
+      "name": "code_hash",
       "type": "bytea",
       "typeSchema": null,
       "notNull": true,
@@ -1813,25 +2487,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "code_hash",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "setup_codes",
       "name": "expires_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "setup_codes",
+      "name": "redeemed_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1839,25 +2513,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "redeemed_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "setup_codes",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -1865,12 +2526,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "setup_codes",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "setup_codes",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1878,12 +2552,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "setup_codes"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1891,25 +2565,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "storage_backends",
       "name": "name",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1917,12 +2578,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "storage_backends",
       "name": "kind",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1930,12 +2591,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "endpoint",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "endpoint",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "region",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1943,25 +2617,12 @@
       "default": "'us-east-1'",
       "generated": null,
       "identity": null,
-      "name": "region",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "storage_backends",
       "name": "quarantine_bucket",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1969,12 +2630,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "clean_bucket",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "clean_bucket",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "forensic_bucket",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -1982,12 +2656,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "forensic_bucket",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "credential_ref",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1995,12 +2669,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "credential_ref",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "is_default",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -2008,12 +2682,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "is_default",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "status",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -2021,25 +2695,12 @@
       "default": "'active'",
       "generated": null,
       "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "storage_backends",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2047,12 +2708,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -2060,25 +2734,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "upload_parts",
       "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -2086,12 +2747,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "upload_session_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "upload_session_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "part_number",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -2099,12 +2773,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "part_number",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "size_bytes",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2112,12 +2786,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "etag",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -2125,12 +2799,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "etag",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "checksum_sha256",
       "type": "bytea",
       "typeSchema": null,
       "notNull": false,
@@ -2138,25 +2812,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "checksum_sha256",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "upload_parts",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2164,12 +2825,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -2177,25 +2851,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "upload_sessions",
       "name": "id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -2203,12 +2864,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_sessions",
       "name": "file_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -2216,12 +2877,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "caller_id",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "caller_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "mode",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -2229,12 +2903,12 @@
       "default": "'proxy_single'",
       "generated": null,
       "identity": null,
-      "name": "mode",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "status",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -2242,12 +2916,12 @@
       "default": "'initiated'",
       "generated": null,
       "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "declared_size_bytes",
       "type": "bigint",
       "typeSchema": null,
       "notNull": false,
@@ -2255,12 +2929,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "declared_size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "received_size_bytes",
       "type": "bigint",
       "typeSchema": null,
       "notNull": true,
@@ -2268,12 +2942,12 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "received_size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "part_size_bytes",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -2281,12 +2955,12 @@
       "default": "16777216",
       "generated": null,
       "identity": null,
-      "name": "part_size_bytes",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "part_count",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -2294,25 +2968,12 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "part_count",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "upload_sessions",
       "name": "declared_content_type",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -2320,12 +2981,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_sessions",
       "name": "create_idempotency_key",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -2333,12 +2994,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_sessions",
       "name": "complete_idempotency_key",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -2346,12 +3007,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "abort_idempotency_key",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "abort_idempotency_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "expires_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2359,25 +3033,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "expires_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "upload_sessions",
       "name": "completed_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -2385,12 +3046,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "aborted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "aborted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "abort_reason",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -2398,12 +3072,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "abort_reason",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "row_version",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -2411,25 +3085,12 @@
       "default": "1",
       "generated": null,
       "identity": null,
-      "name": "row_version",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "fms",
+      "table": "upload_sessions",
       "name": "created_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
-    },
-    {
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -2437,12 +3098,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "deleted_at",
       "type": "timestamp(3) with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -2450,12 +3124,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "columns"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "audit_events_occurred_at_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2470,13 +3144,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "audit_events_occurred_at_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "audit_events_actor_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2505,13 +3178,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "audit_events_actor_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "audit_events_target_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2533,13 +3205,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "audit_events_target_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "audit_events_caller_occurred_at_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2561,13 +3232,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "audit_events_caller_occurred_at_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "audit_events",
+      "name": "audit_events_action_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2582,13 +3252,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "audit_events_action_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "audit_events"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "caller_credentials_caller_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2603,13 +3272,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "caller_credentials_caller_id_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "caller_credentials"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "caller_usage",
+      "name": "caller_usage_bytes_used_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2624,13 +3292,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "caller_usage_bytes_used_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "caller_usage"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "callers",
+      "name": "callers_status_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2645,13 +3312,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "callers_status_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "callers"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "files_caller_status_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2673,13 +3339,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "files_caller_status_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "files_status_purge_after_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2701,13 +3366,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "files_status_purge_after_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "files_storage_backend_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2722,13 +3386,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "files_storage_backend_id_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "files_object_key_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2743,13 +3406,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "files_object_key_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "scan_jobs_status_available_at_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2771,13 +3433,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "scan_jobs_status_available_at_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "scan_jobs_file_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2792,13 +3453,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "scan_jobs_file_id_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "scan_jobs_lease_expires_at_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2813,13 +3473,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "scan_jobs_lease_expires_at_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "scan_results_file_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2834,13 +3493,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "scan_results_file_id_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "scan_results_verdict_scanned_at_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2862,13 +3520,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "scan_results_verdict_scanned_at_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "setup_codes",
+      "name": "setup_codes_caller_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2883,13 +3540,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "setup_codes_caller_id_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "setup_codes"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "storage_backends",
+      "name": "storage_backends_status_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2904,13 +3560,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "storage_backends_status_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "storage_backends"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "upload_parts_session_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2925,13 +3580,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "upload_parts_session_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "upload_sessions_caller_status_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2953,13 +3607,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "upload_sessions_caller_status_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "indexes"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "upload_sessions_status_expires_at_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -2981,26 +3634,12 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
-      "name": "upload_sessions_status_expires_at_idx",
-      "entityType": "indexes",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "indexes"
     },
     {
-      "nameExplicit": false,
-      "columns": ["caller_id"],
-      "schemaTo": "fms",
-      "tableTo": "callers",
-      "columnsTo": ["id"],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
+      "schema": "fms",
+      "table": "caller_credentials",
       "name": "caller_credentials_caller_id_callers_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "caller_credentials"
-    },
-    {
       "nameExplicit": false,
       "columns": ["caller_id"],
       "schemaTo": "fms",
@@ -3008,12 +3647,25 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "caller_usage_caller_id_callers_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "caller_usage"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "caller_usage",
+      "name": "caller_usage_caller_id_callers_id_fkey",
+      "nameExplicit": false,
+      "columns": ["caller_id"],
+      "schemaTo": "fms",
+      "tableTo": "callers",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "fms",
+      "table": "files",
+      "name": "files_caller_id_callers_id_fkey",
       "nameExplicit": false,
       "columns": ["caller_id"],
       "schemaTo": "fms",
@@ -3021,12 +3673,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
-      "name": "files_caller_id_callers_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "files",
+      "name": "files_storage_backend_id_storage_backends_id_fkey",
       "nameExplicit": false,
       "columns": ["storage_backend_id"],
       "schemaTo": "fms",
@@ -3034,12 +3686,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
-      "name": "files_storage_backend_id_storage_backends_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "files"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "scan_jobs",
+      "name": "scan_jobs_file_id_files_id_fkey",
       "nameExplicit": false,
       "columns": ["file_id"],
       "schemaTo": "fms",
@@ -3047,12 +3699,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "scan_jobs_file_id_files_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "scan_jobs"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "scan_results_scan_job_id_scan_jobs_id_fkey",
       "nameExplicit": false,
       "columns": ["scan_job_id"],
       "schemaTo": "fms",
@@ -3060,12 +3712,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "scan_results_scan_job_id_scan_jobs_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "scan_results_file_id_files_id_fkey",
       "nameExplicit": false,
       "columns": ["file_id"],
       "schemaTo": "fms",
@@ -3073,12 +3725,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "scan_results_file_id_files_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "setup_codes",
+      "name": "setup_codes_caller_id_callers_id_fkey",
       "nameExplicit": false,
       "columns": ["caller_id"],
       "schemaTo": "fms",
@@ -3086,12 +3738,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "setup_codes_caller_id_callers_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "setup_codes"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "upload_parts_upload_session_id_upload_sessions_id_fkey",
       "nameExplicit": false,
       "columns": ["upload_session_id"],
       "schemaTo": "fms",
@@ -3099,12 +3751,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "upload_parts_upload_session_id_upload_sessions_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "upload_sessions_file_id_files_id_fkey",
       "nameExplicit": false,
       "columns": ["file_id"],
       "schemaTo": "fms",
@@ -3112,12 +3764,12 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "upload_sessions_file_id_files_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "fks"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "upload_sessions_caller_id_callers_id_fkey",
       "nameExplicit": false,
       "columns": ["caller_id"],
       "schemaTo": "fms",
@@ -3125,161 +3777,157 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
-      "name": "upload_sessions_caller_id_callers_id_fkey",
-      "entityType": "fks",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "fks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "audit_events_pkey",
       "schema": "fms",
       "table": "audit_events",
+      "name": "audit_events_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "caller_credentials_pkey",
       "schema": "fms",
       "table": "caller_credentials",
+      "name": "caller_credentials_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["caller_id"],
-      "nameExplicit": false,
-      "name": "caller_usage_pkey",
       "schema": "fms",
       "table": "caller_usage",
+      "name": "caller_usage_pkey",
+      "columns": ["caller_id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "callers_pkey",
       "schema": "fms",
       "table": "callers",
+      "name": "callers_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "files_pkey",
       "schema": "fms",
       "table": "files",
+      "name": "files_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "scan_jobs_pkey",
       "schema": "fms",
       "table": "scan_jobs",
+      "name": "scan_jobs_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "scan_results_pkey",
       "schema": "fms",
       "table": "scan_results",
+      "name": "scan_results_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["key"],
-      "nameExplicit": false,
-      "name": "service_settings_pkey",
       "schema": "fms",
       "table": "service_settings",
+      "name": "service_settings_pkey",
+      "columns": ["key"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "setup_codes_pkey",
       "schema": "fms",
       "table": "setup_codes",
+      "name": "setup_codes_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "storage_backends_pkey",
       "schema": "fms",
       "table": "storage_backends",
+      "name": "storage_backends_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
       "entityType": "pks"
     },
     {
-      "columns": ["id"],
-      "nameExplicit": false,
-      "name": "upload_parts_pkey",
       "schema": "fms",
       "table": "upload_parts",
-      "entityType": "pks"
-    },
-    {
+      "name": "upload_parts_pkey",
       "columns": ["id"],
       "nameExplicit": false,
-      "name": "upload_sessions_pkey",
-      "schema": "fms",
-      "table": "upload_sessions",
       "entityType": "pks"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "upload_sessions_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fms",
+      "table": "scan_results",
+      "name": "scan_results_scan_job_id_uq",
       "nameExplicit": true,
       "columns": ["scan_job_id"],
       "nullsNotDistinct": false,
-      "name": "scan_results_scan_job_id_uq",
-      "entityType": "uniques",
-      "schema": "fms",
-      "table": "scan_results"
+      "entityType": "uniques"
     },
     {
+      "schema": "fms",
+      "table": "upload_parts",
+      "name": "upload_parts_session_part_uq",
       "nameExplicit": true,
       "columns": ["upload_session_id", "part_number"],
       "nullsNotDistinct": false,
-      "name": "upload_parts_session_part_uq",
-      "entityType": "uniques",
-      "schema": "fms",
-      "table": "upload_parts"
+      "entityType": "uniques"
     },
     {
+      "schema": "fms",
+      "table": "upload_sessions",
+      "name": "upload_sessions_file_id_uq",
       "nameExplicit": true,
       "columns": ["file_id"],
       "nullsNotDistinct": false,
-      "name": "upload_sessions_file_id_uq",
-      "entityType": "uniques",
-      "schema": "fms",
-      "table": "upload_sessions"
+      "entityType": "uniques"
     },
     {
+      "schema": "fms",
+      "table": "caller_credentials",
+      "name": "caller_credentials_key_id_key",
       "nameExplicit": false,
       "columns": ["key_id"],
       "nullsNotDistinct": false,
-      "name": "caller_credentials_key_id_key",
-      "schema": "fms",
-      "table": "caller_credentials",
       "entityType": "uniques"
     },
     {
-      "nameExplicit": false,
-      "columns": ["name"],
-      "nullsNotDistinct": false,
-      "name": "callers_name_key",
       "schema": "fms",
       "table": "callers",
-      "entityType": "uniques"
-    },
-    {
+      "name": "callers_name_key",
       "nameExplicit": false,
       "columns": ["name"],
       "nullsNotDistinct": false,
-      "name": "storage_backends_name_key",
+      "entityType": "uniques"
+    },
+    {
       "schema": "fms",
       "table": "storage_backends",
+      "name": "storage_backends_name_key",
+      "nameExplicit": false,
+      "columns": ["name"],
+      "nullsNotDistinct": false,
       "entityType": "uniques"
     }
-  ],
-  "renames": []
+  ]
 }
