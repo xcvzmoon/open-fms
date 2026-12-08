@@ -93,6 +93,10 @@ test.runIf(enabled)(
       ).toHaveLength(0);
 
       const rotated = await handleRotateCredential(userId, callerId, combined.keyId);
+      expect((await auth.api.verifyApiKey({ body: { key: combined.key } })).valid).toBe(true);
+      await handleRevokeCredential(userId, callerId, combined.keyId, {
+        reason: 'cutover complete',
+      });
       expect((await auth.api.verifyApiKey({ body: { key: combined.key } })).valid).toBe(false);
       expect(
         await auth.api.verifyApiKey({
@@ -136,9 +140,9 @@ test.runIf(enabled)(
         handleRotateCredential(userId, callerId, racing.keyId),
         handleRotateCredential(userId, callerId, racing.keyId),
       ]);
-      expect(rotations.filter(({ status }) => status === 'fulfilled')).toHaveLength(1);
-      expect(rotations.filter(({ status }) => status === 'rejected')).toHaveLength(1);
-      expect((await auth.api.verifyApiKey({ body: { key: racing.key } })).valid).toBe(false);
+      expect(rotations.filter(({ status }) => status === 'fulfilled')).toHaveLength(2);
+      expect(rotations.filter(({ status }) => status === 'rejected')).toHaveLength(0);
+      expect((await auth.api.verifyApiKey({ body: { key: racing.key } })).valid).toBe(true);
       const beforeFailure = await sql<{ id: string }[]>`SELECT id FROM fms.auth_api_keys`;
       await expect(
         handleIssueCredential(userId, callerId, policy, { files: ['read'] }, 'missing-key'),
@@ -393,8 +397,8 @@ test.runIf(enabled)(
         'CREDENTIAL_NOT_FOUND',
       );
       expect(
-        await sql`SELECT id FROM fms.audit_events WHERE action = 'credential.rotated' AND caller_id = ${callerId}`,
-      ).toHaveLength(2);
+        await sql`SELECT id FROM fms.audit_events WHERE action = 'credential.rotation_staged' AND caller_id = ${callerId}`,
+      ).toHaveLength(3);
     } finally {
       if (child) {
         await stopServer(child);

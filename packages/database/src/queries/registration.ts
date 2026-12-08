@@ -400,7 +400,19 @@ export async function revokeCallerCredential(input: {
       )
       .returning();
     if (!credential) {
-      throw new Error('CREDENTIAL_NOT_FOUND');
+      const [existing] = await tx
+        .select({ revokedAt: callerCredentials.revokedAt })
+        .from(callerCredentials)
+        .where(
+          and(
+            eq(callerCredentials.callerId, input.callerId),
+            eq(callerCredentials.keyId, input.keyId),
+          ),
+        );
+      if (!existing?.revokedAt) {
+        throw new Error('CREDENTIAL_NOT_FOUND');
+      }
+      return;
     }
     await tx.update(authApiKeys).set({ enabled: false }).where(eq(authApiKeys.id, input.keyId));
     await tx.insert(auditEvents).values({
@@ -470,28 +482,26 @@ export async function issueCallerCredential(
     });
     if (oldKeyId) {
       const [old] = await tx
-        .update(callerCredentials)
-        .set({
-          revokedAt: new Date(),
-          revokedReason: 'rotated',
-        })
+        .select({ id: callerCredentials.id })
+        .from(callerCredentials)
         .where(
           and(
             eq(callerCredentials.callerId, callerId),
             eq(callerCredentials.keyId, oldKeyId),
             isNull(callerCredentials.revokedAt),
+            isNull(callerCredentials.deletedAt),
+            gt(callerCredentials.expiresAt, new Date()),
           ),
         )
-        .returning();
+        .for('update');
       if (!old) {
         throw new Error('CREDENTIAL_NOT_FOUND');
       }
-      await tx.update(authApiKeys).set({ enabled: false }).where(eq(authApiKeys.id, oldKeyId));
     }
     await tx.insert(auditEvents).values({
       actorType: 'admin',
       actorId: adminActorId,
-      action: oldKeyId ? 'credential.rotated' : 'credential.issued',
+      action: oldKeyId ? 'credential.rotation_staged' : 'credential.issued',
       callerId,
       outcome: 'success',
       metadata: { keyId, oldKeyId },
