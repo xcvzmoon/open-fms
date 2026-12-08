@@ -17,6 +17,7 @@ describe('verified caller registration', () => {
       const {
         createSelfSignupCaller,
         redeemSetupCode,
+        issueSetupCode,
         approveCaller,
         saveSignupSettings,
         loadSignupSettings,
@@ -68,12 +69,32 @@ describe('verified caller registration', () => {
             pepper,
           }),
         ).rejects.toThrow('VERIFIED_ACCOUNT_REQUIRED');
+        const initial = await createSelfSignupCaller({
+          name: userId,
+          ownerUserId: userId,
+          pepper,
+        });
+        await db
+          .update(callers)
+          .set({ status: 'registration_expired' })
+          .where(eq(callers.id, initial.callerId));
+        await db.delete(setupCodes).where(eq(setupCodes.callerId, initial.callerId));
         const issued = await createSelfSignupCaller({
           name: userId,
           ownerUserId: userId,
           pepper,
         });
+        expect(issued.callerId).toBe(initial.callerId);
         expect(issued.callerId).not.toBe(userId);
+        await db
+          .update(setupCodes)
+          .set({ createdAt: new Date(Date.now() - 120_000) })
+          .where(eq(setupCodes.callerId, issued.callerId));
+        const replacement = await issueSetupCode(issued.callerId, pepper);
+        expect(replacement.code).not.toBe(issued.code);
+        expect(
+          await db.select().from(setupCodes).where(eq(setupCodes.callerId, issued.callerId)),
+        ).toHaveLength(2);
         await db.delete(setupCodes).where(eq(setupCodes.callerId, issued.callerId));
         const codeRows = [];
         for (let index = 0; index < 51; index += 1) {

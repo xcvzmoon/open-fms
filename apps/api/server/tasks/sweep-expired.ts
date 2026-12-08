@@ -16,7 +16,7 @@ export default defineTask({
     description: 'Expire pending registration and uploads and recover scan leases',
   },
   async run() {
-    const setupCodes = await purgeExpiredSetupCodes();
+    const setupCodeCleanup = purgeExpiredSetupCodes().catch(() => null);
     const scanLeases = await reclaimScanLeases();
     const failedScans = await retireFailedScans();
     let expired = 0;
@@ -70,6 +70,7 @@ export default defineTask({
         }
       }
     }
+    const setupCodes = await setupCodeCleanup;
     return { result: { setupCodes, scanLeases, failedScans, expired, failed, budgetExhausted } };
   },
 });

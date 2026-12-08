@@ -1,5 +1,5 @@
 import type { ApiKeyPermissions } from '../auth/permissions.ts';
-import { and, eq, gt, inArray, isNull, lt } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { storedApiKeyPermissionsSchema } from '../auth/permissions.ts';
 import { authApiKeys, authUsers } from '../auth/schema.ts';
@@ -141,6 +141,34 @@ export async function createSelfSignupCaller(input: {
         signupSource: 'self_signup',
         createdBy: user.id,
       })
+      .onConflictDoUpdate({
+        target: callers.ownerUserId,
+        set: {
+          status: 'pending_verification',
+          ownerEmail: user.email,
+          approvedAt: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        setWhere: and(
+          or(
+            eq(callers.status, 'registration_expired'),
+            and(
+              eq(callers.status, 'disabled'),
+              sql`(
+                select action from ${auditEvents}
+                where ${auditEvents.callerId} = ${callers.id}
+                  and action in ('caller.pending_expired', 'caller.rejected', 'caller.approved')
+                order by ${auditEvents.occurredAt} desc, ${auditEvents.id} desc
+                limit 1
+              ) = 'caller.pending_expired'`,
+            ),
+          ),
+          eq(callers.kind, 'app'),
+          isNull(callers.ownerVerifiedAt),
+          isNull(callers.deletedAt),
+        ),
+      })
       .returning();
     if (!caller) {
       throw new Error('SIGNUP_CREATE_FAILED');
@@ -181,6 +209,7 @@ export async function issueSetupCode(
         and(
           eq(callers.id, callerId),
           eq(callers.status, 'pending_verification'),
+          isNull(callers.ownerVerifiedAt),
           isNull(callers.deletedAt),
         ),
       )
@@ -201,7 +230,6 @@ export async function issueSetupCode(
     if (recent) {
       throw new Error('SETUP_CODE_RATE_LIMIT');
     }
-    await tx.delete(setupCodes).where(eq(setupCodes.callerId, callerId));
     await tx.insert(setupCodes).values({
       callerId,
       codeHash: generated.hash,
@@ -241,6 +269,7 @@ export async function redeemSetupCode(input: {
         and(
           eq(callers.ownerUserId, input.ownerUserId),
           eq(callers.status, 'pending_verification'),
+          isNull(callers.ownerVerifiedAt),
           isNull(callers.deletedAt),
         ),
       )
@@ -273,6 +302,9 @@ export async function redeemSetupCode(input: {
     if (!code) {
       throw new Error('SETUP_CODE_INVALID');
     }
+    await tx
+      .delete(setupCodes)
+      .where(and(eq(setupCodes.callerId, caller.id), isNull(setupCodes.redeemedAt)));
     const needsApproval = settings.mode === 'admin_approval' || settings.requireAdminApproval;
     await tx
       .update(callers)
@@ -306,7 +338,7 @@ export async function approveCaller(input: {
       .from(callers)
       .where(and(eq(callers.id, input.callerId), isNull(callers.deletedAt)))
       .for('update');
-    if (!caller) {
+    if (!caller || caller.status === 'registration_expired') {
       throw new Error('CALLER_NOT_FOUND');
     }
     const [user] = await tx.select().from(authUsers).where(eq(authUsers.id, caller.ownerUserId));
@@ -521,17 +553,28 @@ export async function purgeExpiredSetupCodes(now = new Date()): Promise<number> 
   const settings = await loadSignupSettings();
   return db.transaction(async (tx) => {
     const expired = await tx
-      .update(callers)
-      .set({ status: 'disabled' })
+      .select({ id: callers.id })
+      .from(callers)
       .where(
         and(
           eq(callers.status, 'pending_verification'),
+          isNull(callers.ownerVerifiedAt),
+          isNull(callers.deletedAt),
           lt(callers.createdAt, new Date(now.getTime() - settings.maxPendingDays * 86_400_000)),
         ),
       )
-      .returning({ id: callers.id });
+      .orderBy(callers.createdAt, callers.id)
+      .limit(500)
+      .for('update', { skipLocked: true });
     if (expired.length > 0) {
       const callerIds = expired.map(({ id }) => id);
+      await tx
+        .update(callers)
+        .set({
+          status: 'registration_expired',
+          updatedAt: now,
+        })
+        .where(inArray(callers.id, callerIds));
       await tx.delete(setupCodes).where(inArray(setupCodes.callerId, callerIds));
       await tx
         .update(callerCredentials)
@@ -551,9 +594,16 @@ export async function purgeExpiredSetupCodes(now = new Date()): Promise<number> 
         })),
       );
     }
+    const expiredCodes = tx
+      .select({ id: setupCodes.id })
+      .from(setupCodes)
+      .where(lt(setupCodes.expiresAt, now))
+      .orderBy(setupCodes.expiresAt, setupCodes.id)
+      .limit(500)
+      .for('update', { skipLocked: true });
     const deleted = await tx
       .delete(setupCodes)
-      .where(lt(setupCodes.expiresAt, now))
+      .where(inArray(setupCodes.id, expiredCodes))
       .returning({ id: setupCodes.id });
     return deleted.length;
   });

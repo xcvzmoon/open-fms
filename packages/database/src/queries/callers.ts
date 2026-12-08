@@ -7,7 +7,7 @@ export type CallerRecord = {
   id: string;
   name: string;
   kind: 'app' | 'admin';
-  status: 'pending_verification' | 'active' | 'suspended' | 'disabled';
+  status: typeof callers.$inferSelect.status;
   maxFileSizeBytes: number;
   allowedContentTypes: string[];
   quotaBytes: number | null;
