@@ -1,5 +1,94 @@
 # Changelog
 
+## v0.0.7
+
+[compare changes](https://github.com/xcvzmoon/open-fms/compare/v0.0.6...v0.0.7)
+
+### 🚀 Enhancements
+
+- **database:** Track S3 multipart upload ids on upload sessions ([14cdbb9](https://github.com/xcvzmoon/open-fms/commit/14cdbb9))
+- **lifecycle:** Persist upload session mode on create ([5027f84](https://github.com/xcvzmoon/open-fms/commit/5027f84))
+- **api:** Seal resumable parts with S3 multipart uploads ([1d8f932](https://github.com/xcvzmoon/open-fms/commit/1d8f932))
+
+### 🔥 Performance
+
+- **scan:** Index pending jobs in claim order ([fa4620b](https://github.com/xcvzmoon/open-fms/commit/fa4620b))
+
+### 🩹 Fixes
+
+- **ci:** Use RustFS image and self-create storage test buckets ([21c0c7f](https://github.com/xcvzmoon/open-fms/commit/21c0c7f))
+- **ci:** Run RustFS as root so tmpfs data is writable ([a549e4e](https://github.com/xcvzmoon/open-fms/commit/a549e4e))
+- **database:** Enforce caller ownership and atomic audit state ([a016f84](https://github.com/xcvzmoon/open-fms/commit/a016f84))
+- **uploads:** Bound transfers and fence scan lifecycle recovery ([fd135a5](https://github.com/xcvzmoon/open-fms/commit/fd135a5))
+- **auth:** Enforce credential policies and verified onboarding ([8cda9ad](https://github.com/xcvzmoon/open-fms/commit/8cda9ad))
+- **auth:** Clone Nitro requests before setting trusted IP headers ([2b92ed0](https://github.com/xcvzmoon/open-fms/commit/2b92ed0))
+- **docs:** Bundle icons and load the custom Nuxt config ([2fb783f](https://github.com/xcvzmoon/open-fms/commit/2fb783f))
+- **ci:** Install docs dependencies before repository checks ([b0c4d3c](https://github.com/xcvzmoon/open-fms/commit/b0c4d3c))
+- **docs:** Restore neutral feature grid background ([96bbbf1](https://github.com/xcvzmoon/open-fms/commit/96bbbf1))
+- **test:** Await upload stream completion without lint errors ([cbcdd35](https://github.com/xcvzmoon/open-fms/commit/cbcdd35))
+- **db:** Upgrade migration snapshots for Drizzle RC 6 ([8eebbe7](https://github.com/xcvzmoon/open-fms/commit/8eebbe7))
+- **compose:** Resolve test port schema diagnostics ([2370d52](https://github.com/xcvzmoon/open-fms/commit/2370d52))
+- **uploads:** Isolate advisory locks from the main database pool ([90d6f2b](https://github.com/xcvzmoon/open-fms/commit/90d6f2b))
+- **downloads:** Require the promoted object ETag ([dede2c9](https://github.com/xcvzmoon/open-fms/commit/dede2c9))
+- **scan:** Allow lease renewal during object promotion ([0159fe4](https://github.com/xcvzmoon/open-fms/commit/0159fe4))
+- **cleanup:** Drain eligible files in bounded pages ([ddb6b9e](https://github.com/xcvzmoon/open-fms/commit/ddb6b9e))
+- **reconcile:** Verify object identity in checkpointed batches ([ba2fb37](https://github.com/xcvzmoon/open-fms/commit/ba2fb37))
+- **signup:** Reuse the transaction connection for policy reads ([a48af52](https://github.com/xcvzmoon/open-fms/commit/a48af52))
+- **registration:** Make enrollment recovery safe ([bb39272](https://github.com/xcvzmoon/open-fms/commit/bb39272))
+- **credentials:** Stage key rotation before revocation ([d8f3412](https://github.com/xcvzmoon/open-fms/commit/d8f3412))
+- **auth:** Keep caller and key rate limits independent ([641ffde](https://github.com/xcvzmoon/open-fms/commit/641ffde))
+- **readiness:** Bound and coalesce database probes ([e0689b4](https://github.com/xcvzmoon/open-fms/commit/e0689b4))
+- **scan:** Unlink the spool before writing file contents ([c479b05](https://github.com/xcvzmoon/open-fms/commit/c479b05))
+- **scan:** Persist diagnostics with file verdicts ([2607f80](https://github.com/xcvzmoon/open-fms/commit/2607f80))
+- **scan:** Preserve attempts on shutdown and bound lease recovery ([94c2074](https://github.com/xcvzmoon/open-fms/commit/94c2074))
+- **api:** Update the OpenAPI version to 0.0.6 ([22e41d9](https://github.com/xcvzmoon/open-fms/commit/22e41d9))
+
+### 💅 Refactors
+
+- **auth:** Use Better Auth native API key permissions ([de6afa1](https://github.com/xcvzmoon/open-fms/commit/de6afa1))
+
+### 📖 Documentation
+
+- Document audit resolutions and deployment requirements ([a26f4ce](https://github.com/xcvzmoon/open-fms/commit/a26f4ce))
+- **auth:** Document permission cutover and verification evidence ([2dc6db0](https://github.com/xcvzmoon/open-fms/commit/2dc6db0))
+- **examples:** Add curl Python and TypeScript integration guides ([c20945f](https://github.com/xcvzmoon/open-fms/commit/c20945f))
+- **scan:** Describe worker shutdown and lease recovery ([68ccdc2](https://github.com/xcvzmoon/open-fms/commit/68ccdc2))
+- **api:** Describe the readiness deadline ([36f0d76](https://github.com/xcvzmoon/open-fms/commit/36f0d76))
+- **auth:** Clarify caller-wide rate limits ([ed1f3f1](https://github.com/xcvzmoon/open-fms/commit/ed1f3f1))
+
+### 🏡 Chore
+
+- Run storage integration suite against MinIO in CI ([68d1286](https://github.com/xcvzmoon/open-fms/commit/68d1286))
+- Resolve runtime lint warnings without changing operation order ([e3a1ee3](https://github.com/xcvzmoon/open-fms/commit/e3a1ee3))
+- Bump vite+ to v1.9.0 ([786ee6a](https://github.com/xcvzmoon/open-fms/commit/786ee6a))
+- Pin the version of dependencies ([afe8ee9](https://github.com/xcvzmoon/open-fms/commit/afe8ee9))
+- Update Open FMS package metadata ([f0c643c](https://github.com/xcvzmoon/open-fms/commit/f0c643c))
+- **db:** Resolve database lint findings ([008f51c](https://github.com/xcvzmoon/open-fms/commit/008f51c))
+- **files:** Resolve storage and scan pipeline lint findings ([16e46ac](https://github.com/xcvzmoon/open-fms/commit/16e46ac))
+- **mailer:** Resolve mailer lint findings ([f96ff61](https://github.com/xcvzmoon/open-fms/commit/f96ff61))
+- **api:** Resolve API lint findings ([ce78318](https://github.com/xcvzmoon/open-fms/commit/ce78318))
+- **lint:** Expand the Oxlint ruleset ([639a9b8](https://github.com/xcvzmoon/open-fms/commit/639a9b8))
+- **skills:** Add the new-line-spacing skill ([322e238](https://github.com/xcvzmoon/open-fms/commit/322e238))
+- Remove brain dir ([7558e04](https://github.com/xcvzmoon/open-fms/commit/7558e04))
+
+### ✅ Tests
+
+- **storage:** Cover adapter and resumable flows on real S3 ([e9730d9](https://github.com/xcvzmoon/open-fms/commit/e9730d9))
+- Clean up asynchronous fixtures and lint warnings ([0c49cf3](https://github.com/xcvzmoon/open-fms/commit/0c49cf3))
+
+### 🎨 Styles
+
+- Format compose.storage.yml ([fe7f018](https://github.com/xcvzmoon/open-fms/commit/fe7f018))
+- Clarify TypeScript statement spacing ([a88e895](https://github.com/xcvzmoon/open-fms/commit/a88e895))
+
+### 🤖 CI
+
+- Validate audit resolutions with disposable service fixtures ([aa32bde](https://github.com/xcvzmoon/open-fms/commit/aa32bde))
+
+### ❤️ Contributors
+
+- Mon Albert Gamil ([@xcvzmoon](https://github.com/xcvzmoon))
+
 ## v0.0.6
 
 [compare changes](https://github.com/xcvzmoon/open-fms/compare/v0.0.5...v0.0.6)
