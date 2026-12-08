@@ -173,6 +173,7 @@ describe('scanning', () => {
     );
     expect(indexNames(scanJobs)).toEqual([
       'scan_jobs_status_available_at_idx',
+      'scan_jobs_pending_claim_idx',
       'scan_jobs_file_id_idx',
       'scan_jobs_lease_expires_at_idx',
     ]);

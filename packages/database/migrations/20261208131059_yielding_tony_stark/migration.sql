@@ -1,0 +1,1 @@
+CREATE INDEX "scan_jobs_pending_claim_idx" ON "fms"."scan_jobs" ("priority" DESC NULLS LAST,"available_at","created_at") WHERE "status" = 'pending';
