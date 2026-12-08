@@ -62,10 +62,10 @@ export default defineHandler(async () => {
   let postgresCheck: HealthCheck = { status: 'ok' };
   try {
     await pingDatabase();
-  } catch (error) {
+  } catch {
     postgresCheck = {
       status: 'error',
-      detail: error instanceof Error ? error.message : 'postgres_unavailable',
+      detail: 'postgres_unavailable',
     };
   }
 
