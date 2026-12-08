@@ -163,7 +163,7 @@ export async function processNextScanJob(
     let reason = mimeAllowed ? structure.reason : 'SCAN_TYPE_DISALLOWED';
     if (structure.ok && mimeAllowed) {
       const clam = await createClamAvClient(config.clamAv).scanStream(
-        createReadStream(spool.path),
+        createReadStream(spool.path, { start: 0 }),
         workSignal,
       );
       if (clam.status === 'error') {
