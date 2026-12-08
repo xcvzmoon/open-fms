@@ -576,6 +576,7 @@ export async function purgeFile(input: {
   cleanBucket: string;
   quarantineBucket: string;
   forensicBucket: string | null;
+  abortSignal?: AbortSignal;
 }): Promise<void> {
   if (input.expectedStatus !== 'deleted') {
     await markDeleted({
@@ -613,6 +614,7 @@ export async function purgeFile(input: {
         await input.storage.deleteObject({
           bucket,
           key: file.objectKey,
+          abortSignal: input.abortSignal,
         });
       }
     }

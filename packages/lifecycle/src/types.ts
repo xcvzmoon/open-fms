@@ -12,7 +12,9 @@ export type LifecycleStorage = {
     etag: string;
     contentLength: number;
   }>;
-  deleteObject: (location: ObjectLocation) => Promise<void>;
+  deleteObject: (
+    location: ObjectLocation & { abortSignal?: AbortSignal | undefined },
+  ) => Promise<void>;
 };
 
 export type QuotaSnapshot = {

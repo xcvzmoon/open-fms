@@ -1,4 +1,4 @@
-import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, lte, or, sql } from 'drizzle-orm';
 import { db } from '../client.ts';
 import { files, uploadSessions } from '../tables/index.ts';
 
@@ -22,7 +22,10 @@ export type PurgeableFile = {
   rowVersion: number;
 };
 
-export async function listStaleUploadFiles(now = new Date()): Promise<StaleUploadFile[]> {
+export async function listStaleUploadFiles(
+  now = new Date(),
+  afterId?: string,
+): Promise<StaleUploadFile[]> {
   const rows = await db
     .select({
       id: files.id,
@@ -37,11 +40,13 @@ export async function listStaleUploadFiles(now = new Date()): Promise<StaleUploa
     .innerJoin(uploadSessions, eq(uploadSessions.fileId, files.id))
     .where(
       and(
+        afterId ? gt(files.id, afterId) : undefined,
         sql`${files.status} IN ('initiated', 'uploading')`,
         lte(uploadSessions.expiresAt, now),
         isNull(files.deletedAt),
       ),
     )
+    .orderBy(asc(files.id))
     .limit(100);
   const result: StaleUploadFile[] = [];
   for (const row of rows) {
@@ -54,7 +59,10 @@ export async function listStaleUploadFiles(now = new Date()): Promise<StaleUploa
   }
   return result;
 }
-export async function listPurgeableFiles(now = new Date()): Promise<PurgeableFile[]> {
+export async function listPurgeableFiles(
+  now = new Date(),
+  afterId?: string,
+): Promise<PurgeableFile[]> {
   const rows = await db
     .select({
       id: files.id,
@@ -67,6 +75,7 @@ export async function listPurgeableFiles(now = new Date()): Promise<PurgeableFil
     .from(files)
     .where(
       and(
+        afterId ? gt(files.id, afterId) : undefined,
         lte(files.purgeAfter, now),
         or(isNull(files.retainUntil), lte(files.retainUntil, now)),
         sql`${files.status} IN ('clean', 'infected', 'rejected', 'failed', 'deleted')`,
@@ -74,6 +83,7 @@ export async function listPurgeableFiles(now = new Date()): Promise<PurgeableFil
         eq(files.legalHold, false),
       ),
     )
+    .orderBy(asc(files.id))
     .limit(100);
   const result: PurgeableFile[] = [];
   for (const row of rows) {
