@@ -1,4 +1,4 @@
-import { db } from '@open-fms/database';
+import { uploadLockDb } from '@open-fms/database';
 import { sql } from 'drizzle-orm';
 import * as v from 'valibot';
 import { withUploadCapacity } from './body.ts';
@@ -10,7 +10,7 @@ export async function withUploadLock<Result>(
   operation: () => Promise<Result>,
 ): Promise<Result> {
   return withUploadCapacity(callerId, async () =>
-    db.transaction(async (tx) => {
+    uploadLockDb.transaction(async (tx) => {
       const rows = await tx.execute(
         sql`SELECT pg_try_advisory_xact_lock(hashtextextended(${fileId}, 0)) AS locked`,
       );

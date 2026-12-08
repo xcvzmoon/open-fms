@@ -13,6 +13,13 @@ const client = postgres(env.db.url, {
  */
 export const db = drizzle({ client });
 
+const uploadLockClient = postgres(env.db.url, {
+  max: 4,
+  idle_timeout: 20,
+  connect_timeout: 10,
+});
+export const uploadLockDb = drizzle({ client: uploadLockClient });
+
 /**
  * Inferred database type for typed helpers and transaction callbacks.
  */
@@ -22,5 +29,5 @@ export type Database = typeof db;
  * Ends the postgres.js pool. Call this from process shutdown handlers.
  */
 export async function closeDatabase(): Promise<void> {
-  await client.end({ timeout: 5 });
+  await Promise.all([client.end({ timeout: 5 }), uploadLockClient.end({ timeout: 5 })]);
 }
