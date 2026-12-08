@@ -17,6 +17,7 @@ test.runIf(enabled)(
     target.pathname = `/${databaseName}`;
     let fixture: ReturnType<typeof postgres> | undefined;
     let close: (() => Promise<void>) | undefined;
+
     try {
       await admin.unsafe(`CREATE DATABASE "${databaseName}"`);
       fixture = postgres(target.toString(), { max: 1 });

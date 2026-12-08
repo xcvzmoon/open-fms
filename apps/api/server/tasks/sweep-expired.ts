@@ -37,6 +37,7 @@ export default defineTask({
           break;
         }
         cursor = file.id;
+
         try {
           // oxlint-disable-next-line no-await-in-loop -- Finish each locked expiration before admitting the next storage operation.
           await withUploadLock(file.id, file.callerId, async () => {
@@ -46,6 +47,7 @@ export default defineTask({
                 file.storageBackendId,
                 resolveUploadCredentials(),
               );
+
               try {
                 await storage.abortMultipartUpload({
                   bucket: storage.quarantineBucket,

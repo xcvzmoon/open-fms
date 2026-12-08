@@ -14,6 +14,7 @@ export async function loadUploadSessionByFileId(
     .from(uploadSessions)
     .where(eq(uploadSessions.fileId, fileId))
     .limit(1);
+
   return session ?? null;
 }
 export async function attachMultipartUploadId(input: {
@@ -37,6 +38,7 @@ export async function attachMultipartUploadId(input: {
       ),
     )
     .returning({ id: uploadSessions.id });
+
   if (!session) {
     throw new Error('UPLOAD_SESSION_INVALID');
   }
@@ -127,6 +129,7 @@ export async function markUploadSessionStatus(input: {
       ),
     )
     .returning({ id: uploadSessions.id });
+
   if (!session) {
     throw new Error('UPLOAD_SESSION_INVALID');
   }

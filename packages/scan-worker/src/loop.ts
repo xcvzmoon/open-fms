@@ -19,6 +19,7 @@ export async function runWorkerLoop(
     } catch {
       failures = Math.min(failures + 1, 6);
     }
+
     try {
       // oxlint-disable-next-line no-await-in-loop -- Process one job and its backoff before claiming another job.
       await delay(Math.min(60_000, pollIntervalMs * 2 ** failures), undefined, { signal });

@@ -7,6 +7,7 @@ function fixtureDatabaseEnabled(): boolean {
     return false;
   }
   let databaseUrl: URL;
+
   try {
     databaseUrl = new URL(process.env.DB_URL ?? '');
   } catch {
@@ -712,6 +713,7 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .select()
       .from(db.uploadSessions)
       .where(eq(db.uploadSessions.fileId, created.fileId));
+
     expect(uploaded?.uploadedAt).toBeInstanceOf(Date);
     expect(session?.completedAt).toEqual(uploaded?.uploadedAt);
     expect(uploaded?.retainUntil?.getTime()).toBe(
@@ -720,6 +722,7 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
     expect(uploaded?.purgeAfter).toEqual(uploaded?.retainUntil);
     expect(uploaded?.scannedAt).toBeNull();
     expect(uploaded?.promotedAt).toBeNull();
+
     await lifecycle.applyScanVerdict({
       ...verdict,
       scanReason: 'image/png',
@@ -729,6 +732,7 @@ describe.skipIf(!hasDatabase)('lifecycle integration', () => {
       .from(db.scanResults)
       .where(eq(db.scanResults.scanJobId, verdict.scanJobId));
     expect(result?.details).toEqual({ reason: 'image/png' });
+
     const [clean] = await db.db.select().from(db.files).where(eq(db.files.id, created.fileId));
     expect(clean?.scannedAt).toBeInstanceOf(Date);
     expect(clean?.promotedAt).toEqual(clean?.scannedAt);

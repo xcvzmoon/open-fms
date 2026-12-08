@@ -25,6 +25,7 @@ export default defineHandler(async (event) => {
   if (!parsed.success) {
     throw new HTTPError('SIGNUP_INPUT_INVALID', { status: 400 });
   }
+
   try {
     const user = event.context.user;
     if (!user) {

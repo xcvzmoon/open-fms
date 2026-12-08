@@ -39,6 +39,7 @@ export default defineTask({
                   sessionToken: process.env.STORAGE_SESSION_TOKEN,
                 },
               });
+
               try {
                 await storage.headObject({
                   bucket: backend.cleanBucket,

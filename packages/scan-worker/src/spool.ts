@@ -23,13 +23,16 @@ export async function spoolObject(
   const prefix = Buffer.alloc(8192);
   let sizeBytes = 0;
   let prefixLength = 0;
+
   const abort = (): void => {
     void reader.cancel().catch(() => {});
   };
   signal.addEventListener('abort', abort, { once: true });
+
   try {
     file = await open(path, 'wx+', 0o600);
     await rm(directory, { recursive: true });
+
     while (true) {
       signal.throwIfAborted();
       // oxlint-disable-next-line no-await-in-loop -- Read and persist one chunk at a time to bound memory and preserve byte order.
@@ -38,10 +41,12 @@ export async function spoolObject(
       if (result.done) {
         break;
       }
+
       sizeBytes += result.value.length;
       if (sizeBytes > maxBytes) {
         throw new Error('SCAN_SIZE_LIMIT');
       }
+
       hash.update(result.value);
       const copied = Math.min(prefix.length - prefixLength, result.value.length);
       prefix.set(result.value.subarray(0, copied), prefixLength);
@@ -49,6 +54,7 @@ export async function spoolObject(
       // oxlint-disable-next-line no-await-in-loop -- Read and persist one chunk at a time to bound memory and preserve byte order.
       await file.writeFile(result.value);
     }
+
     const spoolFile = file;
     return {
       path: `/dev/fd/${spoolFile.fd}`,
@@ -68,6 +74,7 @@ export async function spoolObject(
         force: true,
       });
     }
+
     throw error;
   } finally {
     signal.removeEventListener('abort', abort);

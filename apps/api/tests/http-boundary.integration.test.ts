@@ -66,6 +66,7 @@ test.runIf(enabled)(
     const storage = createStorageAdapter({ config, credentials });
     const keys: string[] = [];
     let child: ChildProcess | undefined;
+
     try {
       await admin.unsafe(`CREATE DATABASE "${databaseName}"`);
       const migrations = new URL('../../../packages/database/migrations/', import.meta.url);
@@ -312,6 +313,7 @@ test.runIf(enabled)(
       if (child) {
         await stopServer(child);
       }
+
       try {
         await Promise.all(
           keys.map(async (key) =>

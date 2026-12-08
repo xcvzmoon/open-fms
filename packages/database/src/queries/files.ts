@@ -18,5 +18,6 @@ export async function loadFileForCaller(
     .from(files)
     .where(and(eq(files.id, fileId), eq(files.callerId, callerId)))
     .limit(1);
+
   return rows[0] ?? null;
 }

@@ -8,6 +8,7 @@ import { isPublicRequest } from '../auth/public-paths.ts';
 
 export default defineMiddleware(async (event) => {
   let pathname: string;
+
   try {
     pathname = decodeURIComponent(getRequestURL(event).pathname).replaceAll(/\/{2,}/gu, '/');
   } catch {

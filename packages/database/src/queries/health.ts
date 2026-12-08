@@ -9,6 +9,7 @@ export async function pingDatabase(): Promise<void> {
       reject(new Error('DATABASE_READINESS_TIMEOUT'));
       query.cancel();
     }, 1000);
+
     void query
       .then(() => {
         resolve();
@@ -18,5 +19,6 @@ export async function pingDatabase(): Promise<void> {
         active = undefined;
       });
   });
+
   return active;
 }

@@ -21,6 +21,7 @@ export default defineHandler(async (event) => {
   if (!parsed.success) {
     throw new HTTPError('REVOKE_INPUT_INVALID', { status: 400 });
   }
+
   try {
     await handleRevokeCredential(user.id, callerId, keyId, parsed.output);
   } catch (error) {

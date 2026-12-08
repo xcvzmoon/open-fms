@@ -43,6 +43,7 @@ export async function loadDefaultStorageBackend(): Promise<StorageBackendRecord 
     .from(storageBackends)
     .where(eq(storageBackends.isDefault, true))
     .limit(1);
+
   const row = rows[0];
   if (!row) {
     return null;

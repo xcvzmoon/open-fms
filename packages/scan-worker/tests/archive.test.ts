@@ -180,6 +180,7 @@ test('production inspection reads the spooled file and honors cancellation', asy
     },
   });
   const spool = await spoolObject(body, bytes.length, new AbortController().signal);
+
   try {
     expect((await checkArchiveFile(spool.path, spool.prefix, spool.sizeBytes)).ok).toBe(true);
     const controller = new AbortController();

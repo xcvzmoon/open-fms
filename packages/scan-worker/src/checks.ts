@@ -227,6 +227,7 @@ export async function checkArchiveBomb(
           reason: null,
         };
   }
+
   try {
     const zip = await fromBufferPromise(Buffer.from(bytes), zipOptions);
     return await inspectZip(zip, policy, AbortSignal.timeout(30_000));
@@ -254,11 +255,13 @@ export async function checkArchiveFile(
       reason: size > 0 ? null : 'SCAN_STRUCTURE_INVALID:empty',
     };
   }
+
   try {
     const zip = await openPromise(path, zipOptions);
     const closed = new Promise<void>((resolve) => {
       zip.once('close', resolve);
     });
+
     try {
       return await inspectZip(zip, policy, signal);
     } finally {

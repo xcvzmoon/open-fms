@@ -112,6 +112,7 @@ export async function handleIssueCredential(
     },
   });
   const expiresAt = key.expiresAt ?? new Date(Date.now() + expiresIn * 1000);
+
   try {
     await issueCallerCredential(callerId, adminActorId, key.id, expiresAt, policy, oldKeyId);
   } catch (error) {

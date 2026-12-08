@@ -37,6 +37,7 @@ describe('verified caller registration', () => {
         secret: 'dummy-test-pepper-with-at-least-32-chars',
         version: 1,
       };
+
       try {
         await db.insert(authUsers).values([
           {

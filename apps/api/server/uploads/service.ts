@@ -132,6 +132,7 @@ export async function ensureMultipartUpload(input: {
     contentType: input.contentType,
     abortSignal: input.signal,
   });
+
   try {
     await attachMultipartUploadId({
       uploadSessionId: input.session.id,

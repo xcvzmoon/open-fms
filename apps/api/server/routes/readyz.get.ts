@@ -60,6 +60,7 @@ defineRouteMeta({
 export default defineHandler(async () => {
   const processCheck: HealthCheck = { status: 'ok' };
   let postgresCheck: HealthCheck = { status: 'ok' };
+
   try {
     await pingDatabase();
   } catch {

@@ -112,6 +112,7 @@ export class S3StorageAdapter {
       void multipart.abort().catch(() => {});
     }
     input.abortSignal?.addEventListener('abort', abort, { once: true });
+
     try {
       input.abortSignal?.throwIfAborted();
       const result = await multipart.done();

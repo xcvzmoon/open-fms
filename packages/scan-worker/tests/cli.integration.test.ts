@@ -67,6 +67,7 @@ beforeAll(async () => {
     max: 1,
     connect_timeout: 5,
   });
+
   try {
     await migration.unsafe(authFixtureMigrationSql());
   } finally {
@@ -87,6 +88,7 @@ afterAll(async () => {
     } else {
       process.env.DB_URL = originalDatabaseUrl;
     }
+
     try {
       if (databaseCreated && admin) {
         await admin.unsafe(`DROP DATABASE "${databaseName}" WITH (FORCE)`);
@@ -202,6 +204,7 @@ async function waitForExit(
   signal: NodeJS.Signals | null;
 }> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+
   try {
     return await Promise.race([
       exit,
@@ -267,6 +270,7 @@ test.skipIf(process.env.FMS_SCAN_INTEGRATION !== '1').each(['clean', 'infected']
         }>
       | undefined;
     let fileId: string | undefined;
+
     try {
       await ensureTestBuckets({ config, credentials });
       await database.db.insert(database.authUsers).values({
@@ -441,6 +445,7 @@ test.skipIf(process.env.FMS_SCAN_INTEGRATION !== '1').each(['clean', 'infected']
           }
         }
         await clam.close();
+
         try {
           await storage.deleteObject({
             bucket: config.quarantineBucket,

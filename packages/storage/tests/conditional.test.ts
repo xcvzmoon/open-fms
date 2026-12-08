@@ -269,6 +269,7 @@ test.each(cancellationOperations)(
     });
     const request = run(controller.signal);
     const rejected = expect(request).rejects.toMatchObject({ name: 'AbortError' });
+
     try {
       await received;
       controller.abort();

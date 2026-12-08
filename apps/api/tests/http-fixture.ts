@@ -7,6 +7,7 @@ export async function ephemeralPort(): Promise<number> {
   await new Promise<void>((resolve) => {
     listener.listen(0, '127.0.0.1', resolve);
   });
+
   try {
     const address = listener.address();
     if (!address || !(address instanceof Object)) {
@@ -33,6 +34,7 @@ export async function stopServer(child: ChildProcess): Promise<void> {
   const exited = once(child, 'exit');
   child.kill('SIGTERM');
   const force = setTimeout(() => child.kill('SIGKILL'), 1000);
+
   try {
     await exited;
   } finally {

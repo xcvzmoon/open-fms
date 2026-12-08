@@ -29,6 +29,7 @@ export function cidrAllows(address: string, cidrs: string[]): boolean {
     if (!networkFamily) {
       return false;
     }
+
     try {
       block.addSubnet(network, Number(prefix), networkFamily === 4 ? 'ipv4' : 'ipv6');
     } catch {

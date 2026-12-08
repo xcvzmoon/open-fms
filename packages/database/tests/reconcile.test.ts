@@ -5,6 +5,7 @@ let reconcileObjectPages: typeof runReconcile;
 beforeAll(async () => {
   const previousUrl = process.env.DB_URL;
   process.env.DB_URL = 'postgresql://dummy:dummy@127.0.0.1:1/dummy';
+
   try {
     ({ reconcileObjectPages } = await import('../src/queries/reconcile.ts'));
   } finally {

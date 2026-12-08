@@ -28,12 +28,14 @@ export default defineTask({
           break;
         }
         cursor = file.id;
+
         try {
           // oxlint-disable-next-line no-await-in-loop -- Complete each purge and close its adapter before starting another file.
           const storage = await resolveStorageAdapter(
             file.storageBackendId,
             resolveUploadCredentials(),
           );
+
           try {
             // oxlint-disable-next-line no-await-in-loop -- Complete each purge and close its adapter before starting another file.
             const session = await loadUploadSessionByFileId(file.id);

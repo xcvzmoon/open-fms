@@ -23,6 +23,7 @@ test.each(['missing-starttls', 'untrusted-certificate'] as const)(
     let tlsEstablished = false;
     const server = createServer();
     let deadline: ReturnType<typeof setTimeout> | undefined;
+
     try {
       const keyPath = join(directory, 'key.pem');
       const certificatePath = join(directory, 'certificate.pem');

@@ -25,6 +25,7 @@ export default defineHandler(async (event) => {
     throw new HTTPError('ROUTE_PARAM_MISSING', { status: 400 });
   }
   const signal = AbortSignal.any([event.req.signal, AbortSignal.timeout(120_000)]);
+
   try {
     return await withUploadLock(fileId, caller.caller.id, async () => {
       const file = await loadOwnedFile(fileId, caller.caller.id);
@@ -49,6 +50,7 @@ export default defineHandler(async (event) => {
         resolveUploadCredentials(),
       );
       const hashedBody = hashUploadBody(event.req.body, size, signal);
+
       try {
         const put = await storage.putObject({
           location: {

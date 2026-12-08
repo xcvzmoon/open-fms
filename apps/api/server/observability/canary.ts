@@ -45,6 +45,7 @@ export async function runStorageCanary(input: StorageCanaryInput): Promise<Canar
       },
     };
   }
+
   try {
     await input.head();
     return {

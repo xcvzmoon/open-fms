@@ -35,6 +35,7 @@ export async function ensureTestBuckets(input: {
   if (input.config.forensicBucket) {
     buckets.push(input.config.forensicBucket);
   }
+
   try {
     await Promise.all(
       buckets.map(async (bucket) => {

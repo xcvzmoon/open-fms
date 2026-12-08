@@ -78,10 +78,12 @@ export async function processNextScanJob(
   };
   workSignal.addEventListener('abort', destroyStorage, { once: true });
   let spool: Awaited<ReturnType<typeof spoolObject>> | undefined;
+
   try {
     if (!(await markScanJobRunning(claimed.id, claimed.leaseToken))) {
       throw new Error('SCAN_LEASE_LOST');
     }
+
     const file = await loadFileById(claimed.fileId);
     if (
       file &&
@@ -121,6 +123,7 @@ export async function processNextScanJob(
       });
       rowVersion += 1;
     }
+
     const sealedEtag = file.sealedEtag;
     if (
       !sealedEtag ||
@@ -140,6 +143,7 @@ export async function processNextScanJob(
       Math.min(file.sizeBytes, config.maxFileBytes, callerPolicy.maxFileSizeBytes),
       workSignal,
     );
+
     if (
       spool.sizeBytes !== file.sizeBytes ||
       (file.checksumSha256 && !spool.sha256.equals(file.checksumSha256))
@@ -160,6 +164,7 @@ export async function processNextScanJob(
       file.declaredContentType,
       callerPolicy.allowedContentTypes,
     );
+
     let verdict: 'clean' | 'infected' | 'rejected' = 'rejected';
     let reason = mimeAllowed ? structure.reason : 'SCAN_TYPE_DISALLOWED';
     if (structure.ok && mimeAllowed) {
@@ -173,6 +178,7 @@ export async function processNextScanJob(
       verdict = clam.status;
       reason = clam.signature ?? detected?.mime ?? null;
     }
+
     workSignal.throwIfAborted();
     const activeStorage = storage;
     await applyScanVerdict({
@@ -218,6 +224,7 @@ export async function processNextScanJob(
       sealedEtag,
       scanPolicyVersion: file.scanPolicyVersion,
     });
+
     if (!(await completeScanJob(claimed.id, claimed.leaseToken))) {
       throw new Error('SCAN_LEASE_LOST');
     }
@@ -236,6 +243,7 @@ export async function processNextScanJob(
     workSignal.removeEventListener('abort', destroyStorage);
     heartbeatStop.abort();
     await heartbeat;
+
     try {
       await spool?.cleanup();
     } finally {
@@ -257,6 +265,7 @@ async function finishInterruptedScan(
       reason: 'SCAN_SHUTDOWN',
     };
   }
+
   await failScanJob({
     jobId,
     leaseToken,
@@ -281,6 +290,7 @@ export async function runScanWorker(
         nextRecovery = performance.now() + 30_000;
         await reclaimExpiredScanLeases();
       }
+
       signal.throwIfAborted();
       return processNextScanJob(config, activeJobSignal);
     },

@@ -53,6 +53,7 @@ export async function loadSignupSettings(
     .from(serviceSettings)
     .where(eq(serviceSettings.key, 'signup'))
     .limit(1);
+
   const row = rows[0];
   if (!row) {
     return defaultSignupSettings;
@@ -170,6 +171,7 @@ export async function createSelfSignupCaller(input: {
         ),
       })
       .returning();
+
     if (!caller) {
       throw new Error('SIGNUP_CREATE_FAILED');
     }
@@ -227,6 +229,7 @@ export async function issueSetupCode(
         ),
       )
       .limit(1);
+
     if (recent) {
       throw new Error('SETUP_CODE_RATE_LIMIT');
     }
@@ -299,6 +302,7 @@ export async function redeemSetupCode(input: {
         ),
       )
       .returning();
+
     if (!code) {
       throw new Error('SETUP_CODE_INVALID');
     }
@@ -399,6 +403,7 @@ export async function revokeCallerCredential(input: {
         ),
       )
       .returning();
+
     if (!credential) {
       const [existing] = await tx
         .select({ revokedAt: callerCredentials.revokedAt })
@@ -544,6 +549,7 @@ export async function bootstrapAdmin(ownerUserId: string): Promise<void> {
         },
       })
       .returning();
+
     if (!caller) {
       throw new Error('CALLER_NOT_FOUND');
     }
@@ -615,6 +621,7 @@ export async function purgeExpiredSetupCodes(now = new Date()): Promise<number> 
       .delete(setupCodes)
       .where(inArray(setupCodes.id, expiredCodes))
       .returning({ id: setupCodes.id });
+
     return deleted.length;
   });
 }

@@ -37,8 +37,11 @@ test('spools streamed bytes, hashes and removes private temporary file', async (
     },
   });
   const result = await spoolObject(body, 5, new AbortController().signal);
+
   expect(result.sizeBytes).toBe(5);
+
   const handle = await open(result.path, 'r');
+
   try {
     const bytes = Buffer.alloc(5);
     await handle.read(bytes, 0, bytes.length, 0);
@@ -46,6 +49,7 @@ test('spools streamed bytes, hashes and removes private temporary file', async (
   } finally {
     await handle.close();
   }
+
   expect(result.sha256.toString('hex')).toBe(
     '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
   );

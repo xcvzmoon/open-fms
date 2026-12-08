@@ -51,6 +51,7 @@ export async function loadCallerContext(
       ),
     )
     .limit(1);
+
   const callerRow = callerRows[0];
   if (!callerRow) {
     return null;
@@ -96,6 +97,7 @@ export async function loadCallerContext(
       ),
     )
     .limit(1);
+
   const credentialRow = credentialRows[0];
   if (!credentialRow) {
     return null;
@@ -140,5 +142,6 @@ export async function consumeCallerRateLimit(
       ),
     )
     .returning({ id: callers.id });
+
   return rows.length === 1;
 }

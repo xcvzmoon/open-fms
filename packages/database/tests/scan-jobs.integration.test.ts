@@ -16,6 +16,7 @@ test.skipIf(!adminUrl)(
     let close: (() => Promise<void>) | undefined;
     let fixture: ReturnType<typeof postgres> | undefined;
     const previousUrl = process.env.DB_URL;
+
     try {
       await admin.unsafe(`CREATE DATABASE "${databaseName}"`);
       fixture = postgres(target.toString(), { max: 1 });
@@ -35,12 +36,14 @@ test.skipIf(!adminUrl)(
       close = client.closeDatabase;
       const id = randomUUID();
       await fixture`INSERT INTO fms.scan_jobs (id, file_id) VALUES (${id}, ${randomUUID()})`;
+
       const interrupted = await queue.claimNextScanJob('interrupted', 60_000);
       if (!interrupted) {
         throw new Error('SCAN_TEST_CLAIM_FAILED');
       }
       expect(await queue.releaseScanJob(id, 'wrong')).toBe(false);
       expect(await queue.releaseScanJob(id, interrupted.leaseToken)).toBe(true);
+
       const first = await queue.claimNextScanJob('first', 60_000);
       if (!first) {
         throw new Error('SCAN_TEST_CLAIM_FAILED');

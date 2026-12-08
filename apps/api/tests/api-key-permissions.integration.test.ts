@@ -30,6 +30,7 @@ test.runIf(enabled)(
     const sql = postgres(target.toString(), { max: 1 });
     let close: (() => Promise<void>) | undefined;
     let child: ChildProcess | undefined;
+
     try {
       await admin.unsafe(`CREATE DATABASE "${databaseName}"`);
       await sql.unsafe(authFixtureMigrationSql());

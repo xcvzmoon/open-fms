@@ -109,6 +109,7 @@ export async function markScanJobRunning(jobId: string, leaseToken: string): Pro
     })
     .where(and(ownedLease(jobId, leaseToken), eq(scanJobs.status, 'claimed')))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -122,6 +123,7 @@ export async function heartbeatScanJob(
     .set({ leaseExpiresAt: sql`clock_timestamp() + ${leaseMs} * interval '1 millisecond'` })
     .where(ownedLease(jobId, leaseToken))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -137,6 +139,7 @@ export async function completeScanJob(jobId: string, leaseToken: string): Promis
     })
     .where(and(ownedLease(jobId, leaseToken), eq(scanJobs.status, 'running')))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -165,6 +168,7 @@ export async function failScanJob(input: {
     })
     .where(ownedLease(input.jobId, input.leaseToken))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -183,6 +187,7 @@ export async function releaseScanJob(jobId: string, leaseToken: string): Promise
     })
     .where(ownedLease(jobId, leaseToken))
     .returning({ id: scanJobs.id });
+
   return rows.length === 1;
 }
 
@@ -206,6 +211,7 @@ export async function reclaimExpiredScanLeases(): Promise<number> {
     )
     SELECT count(*)::integer AS count FROM reclaimed
   `);
+
   return v.parse(v.number(), row?.count);
 }
 
@@ -221,5 +227,6 @@ export async function loadScanCallerPolicy(callerId: string): Promise<{
     .from(callers)
     .where(and(eq(callers.id, callerId), eq(callers.status, 'active'), isNull(callers.deletedAt)))
     .limit(1);
+
   return caller ?? null;
 }

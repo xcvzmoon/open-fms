@@ -76,6 +76,7 @@ export async function readPartBody(
     void reader.cancel(signal.reason).catch(() => {});
   }
   signal.addEventListener('abort', abort, { once: true });
+
   try {
     signal.throwIfAborted();
     while (true) {
@@ -114,6 +115,7 @@ export async function withUploadCapacity<Result>(
   }
   activeUploads += 1;
   activeByCaller.set(callerId, callerActive + 1);
+
   try {
     return await operation();
   } finally {

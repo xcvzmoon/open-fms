@@ -7,6 +7,7 @@ export async function readBootstrapPassword(input: Readable): Promise<string> {
     terminal: false,
     crlfDelay: Infinity,
   });
+
   try {
     const { done, value: line } = await lines[Symbol.asyncIterator]().next();
     if (done) {

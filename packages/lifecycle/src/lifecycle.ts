@@ -388,6 +388,7 @@ export async function applyScanVerdict(input: {
         ),
       )
       .limit(1);
+
     if (!job) {
       throw new LifecycleError('SCAN_LEASE_LOST');
     }
@@ -444,6 +445,7 @@ export async function applyScanVerdict(input: {
       },
       tx,
     );
+
     await tx.insert(scanResults).values({
       scanJobId: job.id,
       fileId: file.id,
@@ -455,6 +457,7 @@ export async function applyScanVerdict(input: {
       details: { reason: input.scanReason ?? null },
       scannedAt: now,
     });
+
     return { status: input.verdict };
   });
 }

@@ -5,6 +5,7 @@ import { runScanWorker } from './worker.ts';
 const controller = new AbortController();
 const activeJob = new AbortController();
 let drainTimer: ReturnType<typeof setTimeout> | undefined;
+
 function stop(): void {
   controller.abort();
   drainTimer ??= setTimeout(() => {
@@ -12,8 +13,10 @@ function stop(): void {
   }, 10_000);
   drainTimer.unref();
 }
+
 process.once('SIGTERM', stop);
 process.once('SIGINT', stop);
+
 try {
   await runScanWorker(parseWorkerConfig(process.env), controller.signal, activeJob.signal);
 } catch {

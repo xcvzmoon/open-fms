@@ -12,6 +12,7 @@ export default defineHandler(async (event) => {
   if (!callerId || !keyId) {
     throw new HTTPError('ROUTE_PARAM_MISSING', { status: 400 });
   }
+
   try {
     return await handleRotateCredential(user.id, callerId, keyId);
   } catch (error) {

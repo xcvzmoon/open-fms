@@ -111,6 +111,7 @@ export async function reconcileObjectPages(
       recordError(row.id, 'STORAGE_BACKEND_MISSING');
       return;
     }
+
     try {
       let pending = adapters.get(backend.id);
       if (!pending) {
@@ -124,6 +125,7 @@ export async function reconcileObjectPages(
       }
       const bucket = row.status === 'clean' ? backend.cleanBucket : backend.quarantineBucket;
       let observed: ReconcileMismatch['observed'] = 'object_present';
+
       try {
         const object = await storage.headObject({
           bucket,
@@ -160,6 +162,7 @@ export async function reconcileObjectPages(
       recordError(row.id, 'STORAGE_ADAPTER_FAILED');
     }
   }
+
   try {
     for await (const rows of pages) {
       let next = 0;
