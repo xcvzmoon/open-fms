@@ -41,6 +41,8 @@ function* pages(count: number): Generator<Row[]> {
       objectKey: String(offset + index),
       status: 'clean',
       backend,
+      expectedEtag: null,
+      sizeBytes: null,
     }));
   }
 }
@@ -52,6 +54,8 @@ function* brokenPages(): Generator<Row[]> {
       objectKey: 'one',
       status: 'clean',
       backend,
+      expectedEtag: null,
+      sizeBytes: null,
     },
   ];
   throw new Error('PAGE_FAILED');
@@ -64,12 +68,16 @@ function* retained(): Generator<Row[]> {
       objectKey: 'infected',
       status: 'infected',
       backend,
+      expectedEtag: null,
+      sizeBytes: null,
     },
     {
       id: 'rejected',
       objectKey: 'rejected',
       status: 'rejected',
       backend,
+      expectedEtag: null,
+      sizeBytes: null,
     },
   ];
 }
@@ -196,4 +204,32 @@ test('retained infected and rejected objects remain expected in quarantine', asy
   );
   expect(result.mismatchCount).toBe(0);
   expect(buckets).toEqual(['quarantine', 'quarantine']);
+});
+
+test('reports a replaced clean object even when its size is unchanged', async () => {
+  const result = await reconcileObjectPages(
+    [
+      [
+        {
+          id: 'clean-file',
+          objectKey: 'clean-file',
+          status: 'clean',
+          backend,
+          expectedEtag: 'approved',
+          sizeBytes: 10,
+        },
+      ],
+    ],
+    async () => ({
+      async headObject() {
+        return {
+          etag: 'replacement',
+          contentLength: 10,
+        };
+      },
+      destroy() {},
+    }),
+    () => false,
+  );
+  expect(result.mismatches).toMatchObject([{ observed: 'object_changed' }]);
 });
